@@ -4,6 +4,11 @@
 
 **Find the cause first** ([token_report.py](../templates/global/token_report.py)). On the machine measured, most input tokens came from a few very long conversations: 56% of all input was the part of each call above 200k tokens.
 
+```bash
+python3 templates/global/token_report.py
+```
+It prints daily calls, input and output tokens from `~/.claude/projects/`.
+
 **Measured** (CLI, one machine, startup size only)
 - First request: about 34,200 → 15,500 tokens. Repeated measurements vary by a few thousand.
 - `/context` right after start: 23.8k → 11.4k. Compaction window: 1M → 150k.
@@ -29,13 +34,23 @@ Prompt suggestions can also be turned off in the desktop app settings.
 - Command-rewriting proxies such as rtk: they may clash with project guard hooks and allow lists.
 - Turning off claude.ai connectors: almost no startup saving (5 tokens measured) and the connectors are lost.
 - Turning off auto memory: stored project notes stop being read.
+- Copying [claude-token-efficient](https://github.com/drona23/claude-token-efficient) whole: its own benchmark shows 4-12% less output, so only the relevant ideas went into `CLAUDE.md`.
+- [ccusage](https://github.com/ryoppippi/ccusage): it measures rather than saves, and needs Node. `token_report.py` was used instead.
+- Code intelligence (LSP) plugins: they need a separate language server; the effect was not checked.
 
 **Habits**
 - New topic, new session (`/clear`); use `/compact` in long ones.
 - Name the files and the result you want; plan large tasks first.
 - Keep screen-control tasks short; check `/context` and `/usage` now and then.
+- For simple work, pick a lighter model and lower effort, and leave fast mode off.
+- Use subagents and parallel sessions only when needed.
+- Turn off connectors you are not using in that session.
 
-**Undo:** copy `~/.claude/settings.json` and `CLAUDE.md` before merging, and restore the copies.
+**Undo**
+1. Before merging, copy `~/.claude/settings.json`, `CLAUDE.md`, `skills/synced` and `plugins/synced` to a backup folder.
+2. Restore `settings.json` and `CLAUDE.md` from the copies. This also reverts any later changes to them.
+3. Delete `~/.claude/hooks/filter-test-output.sh` if you added it.
+4. Change the output style and prompt suggestions back in the desktop app under Settings → Claude Code.
 
 ## Multi-agent rounds
 
