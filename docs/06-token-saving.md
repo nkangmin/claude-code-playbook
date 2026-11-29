@@ -1,5 +1,44 @@
 # 06. Saving tokens and managing limits
 
+## Global settings (all sessions)
+
+**Find the cause first** ([token_report.py](../templates/global/token_report.py)). On the machine measured, most input tokens came from a few very long conversations: 56% of all input was the part of each call above 200k tokens.
+
+**Measured** (CLI, one machine, startup size only)
+- First request: about 34,200 → 15,500 tokens. Repeated measurements vary by a few thousand.
+- `/context` right after start: 23.8k → 11.4k. Compaction window: 1M → 150k.
+
+**Estimate, not measured:** replaying past logs with a 200k window gave about 70% fewer input tokens. It leaves out the cost of compaction itself, and usage limits do not fall in the same proportion.
+
+| Setting in [settings.json](../templates/global/settings.json) | What you give up |
+|---|---|
+| `autoCompactWindow: 150000` | Older details are summarized sooner |
+| `disableBundledSkills` | `/code-review`, `/simplify`, `/loop`, `/schedule` and other bundled skills |
+| `syncClaudeAiSkills`, `syncClaudeAiPlugins: false` | Skills and plugins synced from claude.ai (back up `~/.claude/skills/synced` first; the folder is removed) |
+| `disableWorkflows`, `enableArtifact: false` | Workflows and Artifacts |
+| `includeGitInstructions: false` | Built-in commit and PR guidance |
+| `awaySummaryEnabled`, `autoDreamEnabled: false` | Session recap and background memory consolidation |
+| `outputStyle: "Concise"` | Long explanations unless asked |
+| `bashOutputMaxChars`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | Large outputs arrive in parts |
+| `CLAUDE_CODE_SUBAGENT_MODEL: haiku` | Possibly lower quality for subagents with no model of their own |
+
+Prompt suggestions can also be turned off in the desktop app settings.
+
+**Considered and not applied**
+- Lower global effort or a Haiku default model: it can also change unattended project runs.
+- Command-rewriting proxies such as rtk: they may clash with project guard hooks and allow lists.
+- Turning off claude.ai connectors: almost no startup saving (5 tokens measured) and the connectors are lost.
+- Turning off auto memory: stored project notes stop being read.
+
+**Habits**
+- New topic, new session (`/clear`); use `/compact` in long ones.
+- Name the files and the result you want; plan large tasks first.
+- Keep screen-control tasks short; check `/context` and `/usage` now and then.
+
+**Undo:** copy `~/.claude/settings.json` and `CLAUDE.md` before merging, and restore the copies.
+
+## Multi-agent rounds
+
 **Measured** Input tokens per round went from 38,270 to 13,721 (about 64% less). A full real round was not measured. The contribution of each item below was not measured separately either.
 
 **How**

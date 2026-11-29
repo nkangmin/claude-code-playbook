@@ -1,4 +1,15 @@
 {
+  "autoCompactWindow": 150000,
+  "bashOutputMaxChars": 15000,
+  "outputStyle": "Concise",
+  "disableBundledSkills": true,
+  "disableWorkflows": true,
+  "enableArtifact": false,
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "includeGitInstructions": false,
+  "awaySummaryEnabled": false,
+  "autoDreamEnabled": false,
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
     "MAX_MCP_OUTPUT_TOKENS": "12000",
@@ -6,7 +17,15 @@
   },
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "$HOME/.claude/hooks/filter-test-output.sh" } ] }
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/filter-test-output.sh"
+          }
+        ]
+      }
     ]
   }
 }
