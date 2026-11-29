@@ -50,5 +50,5 @@ Everything in the table of [06](06-token-saving.md). It removes features (bundle
 
 ## Checked and not checked
 - Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
-- Not checked on real Windows or Linux. The Windows code path was only simulated in unit tests on macOS.
+- Windows, macOS and Linux: the unit tests and a `--lean` install and uninstall pass in [GitHub Actions](../.github/workflows/test.yml). Claude Code itself was not run on Windows or Linux.
 - Not checked: the desktop app, and whether the rules improve answer quality.

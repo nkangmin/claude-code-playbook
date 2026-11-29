@@ -3,7 +3,7 @@
 Techniques that were actually applied while building a multi-agent paper-trading project, generalized with the domain logic removed.
 
 ## Quick start (user-wide setup)
-macOS and Windows; needs Python 3, git and [Claude Code](https://code.claude.com/docs/en/setup) (this repository does not install it). On Windows, type `py` where you see `python3`.
+macOS and Windows (Claude Code itself not yet run on Windows); needs Python 3, git and [Claude Code](https://code.claude.com/docs/en/setup) (this repository does not install it). On Windows, type `py` where you see `python3`.
 
 Installing Claude Code itself, if you do not have it. macOS or Linux:
 
