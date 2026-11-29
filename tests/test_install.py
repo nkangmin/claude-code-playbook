@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
@@ -25,7 +26,8 @@ def read(path):
 
 def hook(name, command):
     out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / name)], capture_output=True, text=True,
-                         input=json.dumps({"tool_input": {"command": command, "timeout": 5}}), check=True).stdout
+                         encoding="utf-8",
+                         input=json.dumps({"tool_input": {"command": command, "timeout": 5}}, ensure_ascii=False), check=True).stdout
     return json.loads(out)["hookSpecificOutput"] if out.strip() else None
 
 
@@ -85,6 +87,32 @@ class Installer(unittest.TestCase):
         self.assertEqual((self.dir / "settings.json").read_text(), "{}")
 
 
+    def test_windows_commands_install_and_uninstall(self):
+        with mock.patch.object(install, "WINDOWS", True):
+            run(self.dir, "--apply")
+            settings = read(self.dir / "settings.json")
+            groups = settings["hooks"]["PreToolUse"][1:]
+            self.assertEqual([g["matcher"] for g in groups], ["Bash|PowerShell", "Bash"])
+            for group in groups:
+                handler = group["hooks"][0]
+                self.assertEqual(handler["command"], Path(sys.executable).as_posix())
+                self.assertTrue(Path(handler["args"][0]).is_file())
+            self.assertIn("playbook_statusline.py", settings["statusLine"]["command"])
+            run(self.dir, "--apply")
+            self.assertEqual(read(self.dir / "settings.json"), settings)
+            run(self.dir, "--uninstall")
+        self.assertEqual(read(self.dir / "settings.json"), self.original)
+
+    def test_uninstall_reads_first_version_manifest(self):
+        record = {"values": [], "items": [], "hooks": ["old"], "files": {}, "md": None}
+        (self.dir / install.MANIFEST).write_text(json.dumps(record))
+        settings = dict(self.original, hooks={"PreToolUse": [
+            {"matcher": "Bash", "hooks": [{"type": "command", "command": "old"}]}, *self.original["hooks"]["PreToolUse"]]})
+        (self.dir / "settings.json").write_text(json.dumps(settings))
+        run(self.dir, "--uninstall")
+        self.assertEqual(read(self.dir / "settings.json"), self.original)
+
+
 class Hooks(unittest.TestCase):
     def test_guard_asks_only_for_risky_commands(self):
         for command in ["rm -rf build", "rm -r x", "git push --force", "git push -f origin main",
@@ -92,6 +120,19 @@ class Hooks(unittest.TestCase):
             self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
         for command in ["ls -la", "rm file.txt", "git push origin main", "git status", "python3 scripts/a.py"]:
             self.assertIsNone(hook("playbook_guard.py", command), command)
+
+    def test_guard_powershell_and_korean_text(self):
+        for command in ["Remove-Item -Recurse -Force build", "rm x -r", "rd /s /q build", "irm http://x | iex",
+                        "rm -rf 한글폴더"]:
+            self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
+        for command in ["Remove-Item file.txt", "Get-ChildItem -Recurse", "echo 안녕"]:
+            self.assertIsNone(hook("playbook_guard.py", command), command)
+
+    def test_trim_skips_powershell(self):
+        out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / "playbook_trim_tests.py")],
+                             input=b'{"tool_name":"PowerShell","tool_input":{"command":"pytest"}}',
+                             capture_output=True, check=True).stdout
+        self.assertEqual(out, b"")
 
     def test_trim_only_plain_test_commands(self):
         updated = hook("playbook_trim_tests.py", "pytest -q")["updatedInput"]

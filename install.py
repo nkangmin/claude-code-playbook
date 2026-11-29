@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Install the playbook's user-wide Claude Code setup. Standard library only.
 
+  (Windows: use "py" instead of "python3")
+
   python3 install.py                 show what would change (writes nothing)
   python3 install.py --apply         install the safe profile
   python3 install.py --apply --lean  also install the aggressive token savers
@@ -22,17 +24,37 @@ SOURCE = Path(__file__).resolve().parent / "global"
 BEGIN, END = "<!-- playbook:begin -->", "<!-- playbook:end -->"
 MANIFEST = "playbook-manifest.json"
 HOOKS = ["playbook_guard.py", "playbook_trim_tests.py", "playbook_statusline.py"]
+WINDOWS = os.name == "nt"
 
 
-def profile(lean, command):
-    """(scalar values, list items, hook commands) to add. command(name) builds a hook command line."""
+def commands(root):
+    """(status line command, [(matcher, hook handler)]) for this operating system."""
+    if not WINDOWS:
+        default = Path("~/.claude").expanduser().resolve()
+        folder = "$HOME/.claude" if root == default else str(root)
+
+        def line(name):
+            return 'python3 "%s/hooks/%s"' % (folder, name)
+
+        return line("playbook_statusline.py"), [
+            ("Bash", {"type": "command", "command": line(name)}) for name in HOOKS[:2]]
+    # Windows: hooks are spawned directly (exec form), so no shell or "python3" name is needed.
+    python = Path(sys.executable).as_posix()
+    handlers = [(matcher, {"type": "command", "command": python, "args": [(root / "hooks" / name).as_posix()]})
+                for matcher, name in (("Bash|PowerShell", HOOKS[0]), ("Bash", HOOKS[1]))]
+    # The status line has no exec form. It runs in Git Bash, or in PowerShell when Git is absent.
+    status = '"%s" "%s"' % (python, (root / "hooks" / HOOKS[2]).as_posix())
+    return status if shutil.which("git") else "& " + status, handlers
+
+
+def profile(lean, status):
+    """(scalar values, list items) to add."""
     values = {
         ("autoCompactWindow",): 200000,
         ("env", "MAX_MCP_OUTPUT_TOKENS"): "12000",
-        ("statusLine",): {"type": "command", "command": command("playbook_statusline.py")},
+        ("statusLine",): {"type": "command", "command": status},
     }
     lists = {("permissions", "deny"): ["Read(**/.env)", "Read(~/.ssh/**)", "Read(~/.aws/**)"]}
-    hooks = [command("playbook_guard.py"), command("playbook_trim_tests.py")]
     if lean:
         values.update({
             ("autoCompactWindow",): 150000,
@@ -49,7 +71,7 @@ def profile(lean, command):
             ("awaySummaryEnabled",): False,
             ("autoDreamEnabled",): False,
         })
-    return values, lists, hooks
+    return values, lists
 
 
 def parent(settings, path):
@@ -61,14 +83,15 @@ def parent(settings, path):
     return node
 
 
-def has_hook(settings, command):
-    return any(h.get("command") == command
+def has_hook(settings, handler):
+    return any(h == handler
                for group in settings.get("hooks", {}).get("PreToolUse", [])
                for h in group.get("hooks", []))
 
 
-def merge(settings, lean, command, record):
-    values, lists, hooks = profile(lean, command)
+def merge(settings, lean, root, record):
+    status, hooks = commands(root)
+    values, lists = profile(lean, status)
     changes = []
     for path, value in values.items():
         node, key, name = parent(settings, path), path[-1], ".".join(path)
@@ -85,12 +108,12 @@ def merge(settings, lean, command, record):
                 target.append(item)
                 record["items"].append([list(path), item])
                 changes.append("add %s: %s" % (".".join(path), item))
-    for cmd in hooks:
-        if not has_hook(settings, cmd):
+    for matcher, handler in hooks:
+        if not has_hook(settings, handler):
             settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append(
-                {"matcher": "Bash", "hooks": [{"type": "command", "command": cmd}]})
-            record["hooks"].append(cmd)
-            changes.append("add PreToolUse hook: %s" % cmd)
+                {"matcher": matcher, "hooks": [handler]})
+            record["hooks"].append(handler)
+            changes.append("add PreToolUse hook (%s): %s" % (matcher, " ".join([handler["command"], *handler.get("args", [])])))
     return changes
 
 
@@ -105,8 +128,10 @@ def unmerge(settings, record):
         if item in target:
             target.remove(item)
     groups = settings.get("hooks", {}).get("PreToolUse", [])
+    # manifests written by the first version stored the command string only
+    ours = [{"type": "command", "command": h} if isinstance(h, str) else h for h in record["hooks"]]
     for group in groups:
-        group["hooks"] = [h for h in group.get("hooks", []) if h.get("command") not in record["hooks"]]
+        group["hooks"] = [h for h in group.get("hooks", []) if h not in ours]
     if "hooks" in settings:
         settings["hooks"]["PreToolUse"] = [g for g in groups if g["hooks"]]
         if not settings["hooks"]["PreToolUse"]:
@@ -122,7 +147,7 @@ def load_json(path, default):
     if not path.exists():
         return default
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except ValueError as error:
         raise SystemExit("%s is not valid JSON (%s); nothing was changed." % (path, error))
     if not isinstance(data, dict):
@@ -174,7 +199,7 @@ def main(argv=None):
     settings_path, md_path, manifest_path = root / "settings.json", root / "CLAUDE.md", root / MANIFEST
     settings = load_json(settings_path, {})
     record = load_json(manifest_path, {"values": [], "items": [], "hooks": [], "files": {}, "md": None})
-    md = md_path.read_text(encoding="utf-8") if md_path.exists() else ""
+    md = md_path.read_text(encoding="utf-8-sig") if md_path.exists() else ""
 
     if args.uninstall:
         if not manifest_path.exists():
@@ -197,12 +222,7 @@ def main(argv=None):
         print("Removed what the installer added. Values you changed afterwards were left alone.")
         return 0
 
-    def command(name):
-        default = Path("~/.claude").expanduser().resolve()
-        folder = "$HOME/.claude" if root == default else str(root)
-        return 'python3 "%s/hooks/%s"' % (folder, name)
-
-    changes = merge(settings, args.lean, command, record)
+    changes = merge(settings, args.lean, root, record)
 
     copies = []
     for name in HOOKS:

@@ -13,7 +13,10 @@ PATTERN = re.compile(r"(npm test|pytest|go test)( [^;&|<>`$#\\\x00-\x1f]*)?")
 
 def main():
     try:
-        tool_input = json.load(sys.stdin)["tool_input"]
+        data = json.loads(sys.stdin.buffer.read())
+        if data.get("tool_name", "Bash") != "Bash":
+            return 0  # the rewrite below is bash syntax
+        tool_input = data["tool_input"]
         command = tool_input["command"]
     except Exception:
         return 0

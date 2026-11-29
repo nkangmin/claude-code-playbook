@@ -17,6 +17,6 @@ def line(data):
 
 if __name__ == "__main__":
     try:
-        print(line(json.load(sys.stdin)))
+        print(line(json.loads(sys.stdin.buffer.read())))
     except Exception:
         print("Claude")

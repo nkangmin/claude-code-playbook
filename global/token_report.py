@@ -5,7 +5,7 @@ import collections, glob, json, os
 days = collections.defaultdict(collections.Counter)
 seen = set()
 for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
-    for line in open(f, errors="ignore"):
+    for line in open(f, encoding="utf-8", errors="ignore"):
         try:
             d = json.loads(line)
             m = d["message"]

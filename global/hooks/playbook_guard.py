@@ -16,6 +16,10 @@ ASK = [
     (r"\bfind\b[^;&|]*\s-delete\b", "find -delete"),
     (r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(ba|z)?sh\b", "running a downloaded script"),
     (r"\bsudo\s", "sudo"),
+    # PowerShell and cmd (matched without regard to case)
+    (r"(?i)\b(Remove-Item|ri|rm|del|erase|rd|rmdir)\b[^;&|]*\s-r(e(c(u(r(se?)?)?)?)?)?\b", "recursive delete"),
+    (r"(?i)\b(del|erase|rd|rmdir)\b[^;&|]*\s/s\b", "recursive delete"),
+    (r"(?i)\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^;&]*\|\s*(iex|Invoke-Expression)\b", "running a downloaded script"),
 ]
 
 
@@ -28,7 +32,7 @@ def check(command):
 
 def main():
     try:
-        command = json.load(sys.stdin)["tool_input"]["command"]
+        command = json.loads(sys.stdin.buffer.read())["tool_input"]["command"]
         reason = check(command)
     except Exception:
         return 0  # unreadable input: leave the normal permission flow in charge

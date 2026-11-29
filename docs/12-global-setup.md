@@ -16,6 +16,12 @@ Installs the safe profile. `--lang ko` adds Korean rules. `--lean` adds the aggr
 python3 install.py --uninstall
 ```
 
+## Windows
+- Run the same commands with `py` instead of `python3`.
+- Hooks are started directly with the Python that ran the installer. Reinstall if you move or upgrade Python.
+- The guard also watches the PowerShell tool (`Remove-Item -Recurse`, `rd /s`, `irm ... | iex`). Test output trimming applies to Git Bash only.
+- Git for Windows is recommended. If you add or remove it later, uninstall and install again so the status line matches the shell.
+
 ## How it treats your files
 - Only missing keys and list items are added. Your existing values are kept and reported.
 - `settings.json`, `CLAUDE.md` and the claude.ai sync folders are copied to `~/.claude/backups/playbook-<time>/` before writing.
@@ -44,4 +50,5 @@ Everything in the table of [06](06-token-saving.md). It removes features (bundle
 
 ## Checked and not checked
 - Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
-- Not checked: Linux, Windows (not supported: the commands assume `python3` and `$HOME`), the desktop app, and whether the rules improve answer quality.
+- Not checked on real Windows or Linux. The Windows code path was only simulated in unit tests on macOS.
+- Not checked: the desktop app, and whether the rules improve answer quality.
