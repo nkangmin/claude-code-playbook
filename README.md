@@ -62,3 +62,6 @@ It commits, scans the whole history for secrets, and pushes only if the scan pas
 ## Caveats
 - Effect figures are given only where they were measured. Everything else is design intent whose effect was not measured.
 - CLI options and setting keys are usage examples as of writing. They can differ between versions, so check the official docs and `--help`.
+
+## License
+[MIT](LICENSE)
