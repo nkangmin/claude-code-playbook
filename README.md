@@ -2,6 +2,29 @@
 
 Techniques that were actually applied while building a multi-agent paper-trading project, generalized with the domain logic removed.
 
+## Quick start (user-wide setup)
+macOS; needs Python 3 and git. Linux is untested; Windows is not supported.
+
+```bash
+git clone https://github.com/nkangmin/claude-code-playbook
+```
+```bash
+cd claude-code-playbook
+```
+Preview (writes nothing):
+```bash
+python3 install.py
+```
+Install (add `--lang ko` for Korean rules):
+```bash
+python3 install.py --apply
+```
+Undo:
+```bash
+python3 install.py --uninstall
+```
+Read [what it changes](docs/12-global-setup.md) before installing.
+
 ## Core principles
 1. **Code decides what passes; agents use judgment.** A rule that must never be broken does not live only in a prompt.
 2. **If there is nothing to ask, don't call the model.** Code handles calculation, collection and waiting.
@@ -22,10 +45,12 @@ Techniques that were actually applied while building a multi-agent paper-trading
 | 09 | [Memory](docs/09-memory.md) |
 | 10 | [Delegating work to other AI tools](docs/10-other-ai.md) |
 | 11 | [Unattended runs, work logs and safe publishing](docs/11-operations.md) |
+| 12 | [One-command user-wide setup](docs/12-global-setup.md) |
+| 13 | [What the setup is based on](docs/13-evidence.md) |
 
 ## Using the templates
 - Copy what is in `templates/project/` to the root of a new project and fill in the `<...>` placeholders. Merge with existing files instead of overwriting them.
-- Use `templates/global/` as a reference and **merge** it into `~/.claude/`.
+- For `~/.claude/`, use [install.py](docs/12-global-setup.md); its files are in `global/`.
 - After copying a hook, always test it yourself ([05](docs/05-hook-guard.md)).
 
 ## Updating this repository

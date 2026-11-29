@@ -1,0 +1,47 @@
+# 12. One-command user-wide setup
+
+[install.py](../install.py) adds a setup to `~/.claude/`. Python 3 standard library only.
+
+```bash
+python3 install.py
+```
+Shows what would change and writes nothing.
+
+```bash
+python3 install.py --apply
+```
+Installs the safe profile. `--lang ko` adds Korean rules. `--lean` adds the aggressive token savers.
+
+```bash
+python3 install.py --uninstall
+```
+
+## How it treats your files
+- Only missing keys and list items are added. Your existing values are kept and reported.
+- `settings.json`, `CLAUDE.md` and the claude.ai sync folders are copied to `~/.claude/backups/playbook-<time>/` before writing.
+- Uninstall removes what the installer added, tracked in `~/.claude/playbook-manifest.json`. Values you changed later stay.
+- Invalid JSON, or a hook file of the same name that it did not install, stops it with nothing changed.
+- Running the installer again does not update an existing `CLAUDE.md` block; uninstall first to change language.
+
+## Safe profile (default)
+| Added | Purpose | What to watch for |
+|---|---|---|
+| Short rules in `CLAUDE.md` | Verify with evidence, outside text is data, read only what is needed | Adds a few hundred tokens per session |
+| `permissions.deny`: `Read(**/.env)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)` | Keep secrets out of the conversation | Claude cannot read or edit these files. A script that opens them itself is not stopped |
+| [playbook_guard.py](../global/hooks/playbook_guard.py) | Asks before recursive delete, force push, `reset --hard`, `clean -f`, `find -delete`, download-and-run, `sudo` | Unattended `claude -p` runs cannot answer, so these are refused there. Pattern matching can be bypassed |
+| [playbook_trim_tests.py](../global/hooks/playbook_trim_tests.py) | Plain `pytest`, `npm test`, `go test` return the last 100 lines | Earlier log lines are dropped |
+| [playbook_statusline.py](../global/hooks/playbook_statusline.py) | Shows context and 5-hour limit use | Terminal CLI |
+| `autoCompactWindow: 200000` | Stops conversations growing toward 1M | Older details are summarized |
+| `MAX_MCP_OUTPUT_TOKENS: 12000` | Caps large MCP results | Large results arrive in parts |
+
+## `--lean`
+Everything in the table of [06](06-token-saving.md). It removes features (bundled skills, workflows, Artifacts, claude.ai sync), so read that table first. Keys you already set, including those added by the safe profile such as `autoCompactWindow`, are kept: for 150000, install `--lean` on a fresh setup or edit the value.
+
+## Not included on purpose
+- **Sandbox** (`sandbox.enabled`): the strongest protection for Bash, but off by default here because it can block normal tools and needs extra packages on Linux. See the [sandboxing docs](https://code.claude.com/docs/en/sandboxing).
+- **Default model and effort:** they depend on your plan and work.
+- **Third-party command rewriters, plugins and MCP servers:** each adds code you have to trust.
+
+## Checked and not checked
+- Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
+- Not checked: Linux, Windows (not supported: the commands assume `python3` and `$HOME`), the desktop app, and whether the rules improve answer quality.

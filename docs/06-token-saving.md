@@ -2,10 +2,10 @@
 
 ## Global settings (all sessions)
 
-**Find the cause first** ([token_report.py](../templates/global/token_report.py)). On the machine measured, most input tokens came from a few very long conversations: 56% of all input was the part of each call above 200k tokens.
+**Find the cause first** ([token_report.py](../global/token_report.py)). On the machine measured, most input tokens came from a few very long conversations: 56% of all input was the part of each call above 200k tokens.
 
 ```bash
-python3 templates/global/token_report.py
+python3 global/token_report.py
 ```
 It prints daily calls, input and output tokens from `~/.claude/projects/`.
 
@@ -15,7 +15,7 @@ It prints daily calls, input and output tokens from `~/.claude/projects/`.
 
 **Estimate, not measured:** replaying past logs with a 200k window gave about 70% fewer input tokens. It leaves out the cost of compaction itself, and usage limits do not fall in the same proportion.
 
-| Setting in [settings.json](../templates/global/settings.json) | What you give up |
+| Setting (added by [`--lean`](12-global-setup.md)) | What you give up |
 |---|---|
 | `autoCompactWindow: 150000` | Older details are summarized sooner |
 | `disableBundledSkills` | `/code-review`, `/simplify`, `/loop`, `/schedule` and other bundled skills |
@@ -26,6 +26,8 @@ It prints daily calls, input and output tokens from `~/.claude/projects/`.
 | `outputStyle: "Concise"` | Long explanations unless asked |
 | `bashOutputMaxChars`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | Large outputs arrive in parts |
 | `CLAUDE_CODE_SUBAGENT_MODEL: haiku` | Possibly lower quality for subagents with no model of their own |
+
+The measurements above came from these settings applied by hand; the installer was not re-measured for tokens.
 
 Prompt suggestions can also be turned off in the desktop app settings.
 
@@ -49,7 +51,7 @@ Prompt suggestions can also be turned off in the desktop app settings.
 **Undo**
 1. Before merging, copy `~/.claude/settings.json`, `CLAUDE.md`, `skills/synced` and `plugins/synced` to a backup folder.
 2. Restore `settings.json` and `CLAUDE.md` from the copies. This also reverts any later changes to them.
-3. Delete `~/.claude/hooks/filter-test-output.sh` if you added it.
+3. If you used the installer, `python3 install.py --uninstall` does this instead.
 4. Change the output style and prompt suggestions back in the desktop app under Settings → Claude Code.
 
 ## Multi-agent rounds
@@ -62,8 +64,8 @@ Prompt suggestions can also be turned off in the desktop app settings.
 - Block web and MCP for agents, restrict which files they read, cap output length, retry once.
 - Code does the waiting, monitoring and repeating. The model never waits or polls.
 - For unattended calls, drop unneeded tool definitions with `--strict-mcp-config` and `--tools`.
-- Global instructions: [CLAUDE.md](../templates/global/CLAUDE.md) — read only the needed parts, read screens as text first, minimal subagents, short answers, compaction instructions.
-- Global settings: [settings.json](../templates/global/settings.json) — caps on file reads and MCP output, default subagent model, a hook that trims test output ([filter-test-output.sh](../templates/global/filter-test-output.sh), needs `jq`).
+- Global instructions: [CLAUDE.md](../global/CLAUDE.en.md) — read only the needed parts, read screens as text first, minimal subagents, short answers, compaction instructions.
+- Global settings: [install.py](../install.py) — output caps, default subagent model (`--lean`), a hook that trims test output.
 
 **Managing usage limits** ([usage_gate.py](../templates/project/scripts/usage_gate.py))
 - Read utilization and reset time from `rate_limit_event` in `--output-format stream-json --verbose`.

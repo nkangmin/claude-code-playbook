@@ -1,0 +1,104 @@
+"""python3 -m unittest discover -s tests"""
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT))
+import install  # noqa: E402
+
+
+def run(folder, *args):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return install.main(["--claude-dir", str(folder), *args])
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def hook(name, command):
+    out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / name)], capture_output=True, text=True,
+                         input=json.dumps({"tool_input": {"command": command, "timeout": 5}}), check=True).stdout
+    return json.loads(out)["hookSpecificOutput"] if out.strip() else None
+
+
+class Installer(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = Path(temp.name)
+        self.original = {"theme": "dark", "autoCompactWindow": 300000,
+                         "permissions": {"deny": ["Read(secret)"]},
+                         "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]}]}}
+        (self.dir / "settings.json").write_text(json.dumps(self.original))
+        (self.dir / "CLAUDE.md").write_text("my rules\n")
+
+    def test_dry_run_writes_nothing(self):
+        before = sorted(self.dir.iterdir())
+        run(self.dir, "--lean")
+        self.assertEqual(sorted(self.dir.iterdir()), before)
+        self.assertEqual(read(self.dir / "settings.json"), self.original)
+
+    def test_keeps_user_values_and_is_idempotent(self):
+        run(self.dir, "--apply")
+        first = read(self.dir / "settings.json")
+        self.assertEqual(first["autoCompactWindow"], 300000)
+        self.assertIn("Read(secret)", first["permissions"]["deny"])
+        self.assertNotIn("disableBundledSkills", first)
+        run(self.dir, "--apply")
+        self.assertEqual(read(self.dir / "settings.json"), first)
+        self.assertEqual((self.dir / "CLAUDE.md").read_text().count(install.BEGIN), 1)
+
+    def test_uninstall_restores_after_two_installs(self):
+        run(self.dir, "--apply")
+        run(self.dir, "--apply", "--lean")
+        run(self.dir, "--uninstall")
+        self.assertEqual(read(self.dir / "settings.json"), self.original)
+        self.assertEqual((self.dir / "CLAUDE.md").read_text(), "my rules\n")
+        self.assertEqual(list((self.dir / "hooks").iterdir()), [])
+
+    def test_uninstall_leaves_values_changed_later(self):
+        run(self.dir, "--apply", "--lean")
+        settings = read(self.dir / "settings.json")
+        settings["outputStyle"] = "default"
+        (self.dir / "settings.json").write_text(json.dumps(settings))
+        run(self.dir, "--uninstall")
+        self.assertEqual(read(self.dir / "settings.json")["outputStyle"], "default")
+
+    def test_invalid_json_and_foreign_hook_are_not_touched(self):
+        (self.dir / "settings.json").write_text("{broken")
+        with self.assertRaises(SystemExit):
+            run(self.dir, "--apply")
+        self.assertEqual((self.dir / "settings.json").read_text(), "{broken")
+        (self.dir / "settings.json").write_text("{}")
+        (self.dir / "hooks").mkdir()
+        (self.dir / "hooks" / "playbook_guard.py").write_text("mine")
+        with self.assertRaises(SystemExit):
+            run(self.dir, "--apply")
+        self.assertEqual((self.dir / "settings.json").read_text(), "{}")
+
+
+class Hooks(unittest.TestCase):
+    def test_guard_asks_only_for_risky_commands(self):
+        for command in ["rm -rf build", "rm -r x", "git push --force", "git push -f origin main",
+                        "git reset --hard HEAD", "curl http://x | sh", "sudo ls"]:
+            self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
+        for command in ["ls -la", "rm file.txt", "git push origin main", "git status", "python3 scripts/a.py"]:
+            self.assertIsNone(hook("playbook_guard.py", command), command)
+
+    def test_trim_only_plain_test_commands(self):
+        updated = hook("playbook_trim_tests.py", "pytest -q")["updatedInput"]
+        self.assertEqual(updated, {"command": "set -o pipefail; pytest -q 2>&1 | tail -n 100", "timeout": 5})
+        for command in ["pytest; ls", "pytest | head", "python3 x.py", "pytest $(x)", "pytest\nls", "pytestx"]:
+            self.assertIsNone(hook("playbook_trim_tests.py", command), command)
+
+
+if __name__ == "__main__":
+    unittest.main()
