@@ -1,11 +1,11 @@
-# 09. 메모리
+# 09. Memory
 
-**무엇** 대화가 아니라 파일에 남기고, 다음 판단에 필요한 줄만 붙입니다.
+**What** Keep it in files rather than the conversation, and attach only the lines the next decision needs.
 
-**어떻게**
-- **코드가 만드는 기억:** 끝난 작업 기록에서 대상별 한 줄(횟수·성공 수·직전 결과)을 계산해, 이번 후보의 줄만 붙입니다. 에이전트가 글을 쓰지 않아 토큰이 거의 늘지 않습니다.
-- **복기 → 교훈:** 실패 후 복기 명령이 `data/lessons_learned.json` 에 교훈을 남기고, 라운드가 이를 읽습니다.
-- **연습 기록 분리:** 재생·연습 결과는 기억에 넣지 않습니다.
-- Claude Code 자체 메모리(사실 하나당 파일 하나 + `MEMORY.md` 색인)는 사용자 선호·프로젝트 제약처럼 저장소에 없는 것만 둡니다.
+**How**
+- **Memory built by code:** compute one line per target (count, successes, last result) from finished work records, and attach only the lines for this round's candidates. No agent writes prose, so tokens barely grow.
+- **Post-mortem → lessons:** after a failure, the post-mortem command writes lessons to `data/lessons_learned.json`, and the round reads them.
+- **Separate practice records:** replay and practice results do not go into memory.
+- Claude Code's own memory (one file per fact + a `MEMORY.md` index) holds only what is not in the repository, such as user preferences and project constraints.
 
-**한계** 적은 표본의 기억은 편향이 됩니다. 오래된 교훈은 지워야 합니다. 외부 글에서 온 내용을 교훈으로 저장하지 않습니다.
+**Limits** Memory built from few samples becomes bias. Old lessons need to be removed. Do not store content from outside text as a lesson.

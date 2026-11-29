@@ -1,15 +1,15 @@
-# 02. 단계 간 JSON 전달
+# 02. Passing JSON between steps
 
-**무엇** 에이전트의 답은 정해진 JSON 한 덩어리뿐이고, 다음 단계에는 대화 기록이 아니라 그 JSON 과 파일 경로만 넘깁니다.
+**What** An agent answers with a single JSON object in a fixed shape, and the next step receives only that JSON and file paths, not the conversation history.
 
-**왜** 문맥이 누적되지 않고, 코드가 읽어 검사할 수 있습니다.
+**Why** Context does not pile up, and code can read and check the answer.
 
-**어떻게**
+**How**
 ```json
-{"agent":"reviewer","verdict":"APPROVED|VETO","violations":["..."],"reason":"150자 이내"}
+{"agent":"reviewer","verdict":"APPROVED|VETO","violations":["..."],"reason":"150 characters max"}
 ```
-- "이것만 반환" 이라고 스키마를 정의 파일에 못박고, 이유 칸은 150자로 제한합니다. 재시도는 1회.
-- 기록은 스크립트로: 크기 상한, 에이전트 ID 확인, JSON 문법 확인 후 저장([pass_step.py](../templates/project/scripts/pass_step.py)).
-- 큰 JSON 은 명령 인자 대신 stdin(heredoc)으로 넘기면 따옴표 문제가 없습니다.
+- The definition file states "return only this" with the schema, and caps the reason field at 150 characters. One retry.
+- A script records it: size limit, agent ID check, JSON syntax check, then save ([pass_step.py](../templates/project/scripts/pass_step.py)).
+- Pass large JSON through stdin (heredoc) instead of a command argument to avoid quoting problems.
 
-**한계** 스키마를 지키라는 것은 지시일 뿐입니다. 중요한 필드는 코드에서 다시 검사해야 합니다.
+**Limits** "Follow the schema" is only an instruction. Important fields must be checked again in code.

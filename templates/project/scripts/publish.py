@@ -1,9 +1,9 @@
-"""GitHub 에 올리기 전 민감정보 검사 후 커밋·푸시.
+"""Scan for sensitive data, then commit and push to GitHub.
 
-  python scripts/publish.py --check          검사만 (지금 브랜치의 커밋 이력 전체)
-  python scripts/publish.py "바꾼 내용"       테스트 → 커밋 → 검사 → 푸시
+  python scripts/publish.py --check          scan only (full commit history of the current branch)
+  python scripts/publish.py "what changed"    test → commit → scan → push
 
-검사에 걸리면 올리지 않는다. 걸린 값은 화면에 찍지 않고 파일 이름과 규칙만 알린다.
+Nothing is pushed if the scan hits. Matched values are never printed, only file names and rules.
 """
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 BAD_PATHS = re.compile(r"(^|/)(\.env(?!\.example$)[^/]*|[^/]*token_cache[^/]*|[^/]*\.(pem|key|p12))$|^(data|logs)/")
 RULES = {
-    "봇 토큰": r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b",
-    "API 키": r"\b(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AIza[\w-]{35}|AKIA[0-9A-Z]{16})",
-    "개인키": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "bot token": r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b",
+    "API key": r"\b(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AIza[\w-]{35}|AKIA[0-9A-Z]{16})",
+    "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "JWT": r"\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}",
-    "값이 채워진 비밀 항목": r"(?m)^[ \t]*(export )?[A-Z_]*(SECRET|TOKEN|API_KEY|APP_KEY|PASSWORD|CHAT_ID|ACCOUNT)[A-Z_]*=[\"']?[A-Za-z0-9_\-:/+]{8,}",
-    "개인 이메일": r"[\w.+-]+@(gmail|naver|daum|kakao|icloud|hanmail|outlook|hotmail)\.(com|net)",
-    "Tailscale 주소": r"\b[\w-]+\.(?!tail1(234)?\.)[\w-]+\.ts\.net\b",
-    "내 컴퓨터 경로": r"/(Users|home)/" r"(?!you\b)[A-Za-z][\w.-]*",
+    "filled-in secret entry": r"(?m)^[ \t]*(export )?[A-Z_]*(SECRET|TOKEN|API_KEY|APP_KEY|PASSWORD|CHAT_ID|ACCOUNT)[A-Z_]*=[\"']?[A-Za-z0-9_\-:/+]{8,}",
+    "personal email": r"[\w.+-]+@(gmail|naver|daum|kakao|icloud|hanmail|outlook|hotmail)\.(com|net)",
+    "Tailscale address": r"\b[\w-]+\.(?!tail1(234)?\.)[\w-]+\.ts\.net\b",
+    "local machine path": r"/(Users|home)/" r"(?!you\b)[A-Za-z][\w.-]*",
 }
 COMPILED = {name: re.compile(rx) for name, rx in RULES.items()}
 SKIP_CONTENT = ("vendor/",)
@@ -34,14 +34,14 @@ def git(*args: str) -> bytes:
 
 
 def findings(path: str, text: str) -> list[tuple[str, str]]:
-    out = [(path, "올리면 안 되는 파일")] if BAD_PATHS.search(path) else []
+    out = [(path, "file that must not be published")] if BAD_PATHS.search(path) else []
     if not path.startswith(SKIP_CONTENT):
         out += [(path, name) for name, rx in COMPILED.items() if rx.search(text)]
     return out
 
 
 def scan_history() -> list[tuple[str, str]]:
-    """올라갈 브랜치의 모든 커밋, 모든 파일 버전을 본다. 지운 파일도 이력에 남아 있으면 함께 올라가기 때문이다."""
+    """Looks at every commit and file version on the branch, because deleted files still in history get pushed too."""
     found: set[tuple[str, str]] = set()
     wanted: list[tuple[str, str]] = []
     for line in git("rev-list", "--objects", "HEAD").decode().splitlines():
@@ -49,7 +49,7 @@ def scan_history() -> list[tuple[str, str]]:
         if not path:
             continue
         if path.startswith(SKIP_CONTENT):
-            found.update(findings(path, ""))          # 외부 묶음 파일은 파일 이름만 본다
+            found.update(findings(path, ""))          # vendored files: check the file name only
         else:
             wanted.append((sha, path))
     out = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input="".join(f"{s}\n" for s, _ in wanted).encode(),
@@ -63,8 +63,8 @@ def scan_history() -> list[tuple[str, str]]:
         if kind == b"blob":
             found.update(findings(path, body.decode("utf-8", "ignore")))
     authors = git("log", "--format=%ae %ce %B", "HEAD").decode()
-    if COMPILED["개인 이메일"].search(authors):
-        found.add(("커밋 작성자/메시지", "개인 이메일"))
+    if COMPILED["personal email"].search(authors):
+        found.add(("commit author/message", "personal email"))
     return sorted(found)
 
 
@@ -74,22 +74,22 @@ def main(argv: list[str]) -> int:
         return 2
     if argv[0] != "--check":
         if subprocess.run([sys.executable, str(ROOT / "scripts" / "worklog.py"), "--test"]).returncode:
-            print("테스트 실패: 올리지 않았습니다.")
+            print("Tests failed: nothing was pushed.")
             return 1
         git("add", "-A")
         if git("status", "--porcelain").strip():
             git("commit", "-m", argv[0])
     bad = scan_history()
     if bad:
-        print("민감정보 의심 — 올리지 않았습니다:")
+        print("Possible sensitive data, nothing was pushed:")
         for path, rule in bad:
             print(f"- {path}: {rule}")
         return 1
-    print("민감정보 검사 통과")
+    print("Sensitive data scan passed")
     if argv[0] == "--check":
         return 0
     if not git("remote").strip():
-        print("원격 저장소가 아직 없습니다. 커밋만 했습니다.")
+        print("No remote repository yet. Committed only.")
         return 1
     return subprocess.run(["git", "-C", str(ROOT), "push", "-u", "origin", "HEAD"]).returncode
 

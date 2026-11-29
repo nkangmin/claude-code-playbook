@@ -1,15 +1,15 @@
-# 07. 모델 선택과 대체
+# 07. Model selection and fallback
 
-**어떻게** 일의 난이도와 실수 비용으로 나눕니다.
+**How** Split by task difficulty and the cost of a mistake.
 
-| 모델 | 맡긴 일 |
+| Model | Work assigned |
 |---|---|
-| haiku | 단순 분류·요약·투표·감시·번역 |
-| sonnet | 찬반 토론, 중간 판단, 웹 서류 수집 |
-| opus | 조율, 배분, 거부권 |
+| haiku | Simple classification, summaries, voting, monitoring, translation |
+| sonnet | For/against debate, intermediate judgment, web paperwork collection |
+| opus | Coordination, allocation, veto |
 
-- 에이전트 frontmatter 의 `model` 로 지정합니다.
-- 무인 조율은 상위 모델을 먼저 쓰고, "사용 크레딧 필요" 오류면 대체 모델로 다시 실행합니다. 추가 결제는 하지 않습니다([run_headless.py](../templates/project/scripts/run_headless.py)).
-- 싼 모델이 항상 낫지는 않습니다. 웹 서류 수집 시험에서 haiku 는 3회 모두 빈손이었고 sonnet 은 항목을 확인했습니다(작은 시험 한 번).
+- Set it with `model` in the agent frontmatter.
+- Unattended coordination tries the top model first and, on a "usage credits required" error, reruns with a fallback model. No extra purchases ([run_headless.py](../templates/project/scripts/run_headless.py)).
+- Cheaper is not always better. In a web paperwork collection test, haiku came back empty in all 3 runs while sonnet found the items (one small test).
 
-**한계** 모델 이름·요금·접근 권한은 계정과 시점에 따라 다릅니다. 환경변수나 호출 인자가 frontmatter 보다 우선할 수 있으니 실제 사용 모델을 확인하세요.
+**Limits** Model names, pricing and access depend on the account and the time. Environment variables or call arguments can override the frontmatter, so verify which model is actually used.

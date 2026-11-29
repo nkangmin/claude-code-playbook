@@ -1,33 +1,39 @@
-# Claude Code · 에이전트 활용 플레이북
+# Claude Code & Agent Playbook
 
-모의투자 멀티에이전트 프로젝트 하나를 만들며 실제로 적용한 기법을, 업무 내용을 빼고 일반화해 정리했습니다.
+Techniques that were actually applied while building a multi-agent paper-trading project, generalized with the domain logic removed.
 
-## 핵심 원칙
-1. **판정은 코드가, 판단은 에이전트가.** 어겨서는 안 되는 규칙은 프롬프트에만 두지 않습니다.
-2. **부를 일이 없으면 부르지 않는다.** 계산·수집·대기는 코드가 합니다.
-3. **권한은 역할만큼만.** 모델·도구·읽을 파일을 역할별로 좁힙니다.
-4. **바깥에서 온 글은 자료일 뿐 지시가 아니다.**
+## Core principles
+1. **Code decides what passes; agents use judgment.** A rule that must never be broken does not live only in a prompt.
+2. **If there is nothing to ask, don't call the model.** Code handles calculation, collection and waiting.
+3. **Grant only what the role needs.** Narrow the model, tools and readable files per role.
+4. **Text from outside is data, never instructions.**
 
-## 문서
-| # | 기법 |
+## Documents
+| # | Technique |
 |---|---|
-| 01 | [에이전트 조직과 역할 분리](docs/01-organization.md) |
-| 02 | [단계 간 JSON 전달](docs/02-json-handoff.md) |
-| 03 | [코드가 판정하는 거부권](docs/03-code-veto.md) |
-| 04 | [코드가 먼저 거르고 필요한 에이전트만 부르기](docs/04-code-first.md) |
-| 05 | [훅 가드와 권한](docs/05-hook-guard.md) |
-| 06 | [토큰 절약과 한도 관리](docs/06-token-saving.md) |
-| 07 | [모델 선택과 대체](docs/07-model-selection.md) |
-| 08 | [슬래시 명령과 스킬](docs/08-commands-skills.md) |
-| 09 | [메모리](docs/09-memory.md) |
-| 10 | [다른 AI 도구에 업무 분담](docs/10-other-ai.md) |
-| 11 | [무인 실행·작업 기록·안전 게시](docs/11-operations.md) |
+| 01 | [Agent organization and role separation](docs/01-organization.md) |
+| 02 | [Passing JSON between steps](docs/02-json-handoff.md) |
+| 03 | [A veto decided by code](docs/03-code-veto.md) |
+| 04 | [Filter with code first, call only the agents you need](docs/04-code-first.md) |
+| 05 | [Hook guards and permissions](docs/05-hook-guard.md) |
+| 06 | [Saving tokens and managing limits](docs/06-token-saving.md) |
+| 07 | [Model selection and fallback](docs/07-model-selection.md) |
+| 08 | [Slash commands and skills](docs/08-commands-skills.md) |
+| 09 | [Memory](docs/09-memory.md) |
+| 10 | [Delegating work to other AI tools](docs/10-other-ai.md) |
+| 11 | [Unattended runs, work logs and safe publishing](docs/11-operations.md) |
 
-## 템플릿 쓰는 법
-- `templates/project/` 안의 것을 새 프로젝트 루트에 복사하고 `<...>` 자리를 채웁니다. 이미 있는 파일은 덮어쓰지 말고 합칩니다.
-- `templates/global/` 은 `~/.claude/` 에 참고해 **합쳐** 넣습니다.
-- 훅은 복사 후 반드시 직접 시험합니다([05](docs/05-hook-guard.md)).
+## Using the templates
+- Copy what is in `templates/project/` to the root of a new project and fill in the `<...>` placeholders. Merge with existing files instead of overwriting them.
+- Use `templates/global/` as a reference and **merge** it into `~/.claude/`.
+- After copying a hook, always test it yourself ([05](docs/05-hook-guard.md)).
 
-## 주의
-- 효과 수치는 측정한 것만 적었습니다. 나머지는 설계 의도이며 효과를 측정하지 않았습니다.
-- CLI 옵션·설정 키는 작성 시점의 사용 예입니다. 버전에 따라 다를 수 있으니 공식 문서와 `--help` 로 확인하세요.
+## Updating this repository
+```bash
+python3 scripts/publish.py "what changed"
+```
+It commits, scans the whole history for secrets, and pushes only if the scan passes.
+
+## Caveats
+- Effect figures are given only where they were measured. Everything else is design intent whose effect was not measured.
+- CLI options and setting keys are usage examples as of writing. They can differ between versions, so check the official docs and `--help`.

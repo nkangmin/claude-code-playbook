@@ -1,16 +1,16 @@
-# 01. 에이전트 조직과 역할 분리
+# 01. Agent organization and role separation
 
-**무엇** `.claude/agents/` 에 역할마다 파일 하나. 조율자 → 분석 → 토론(찬반) → 결정 → 검증 → 실행 → 보고, 그리고 개발 점검·감시·외부 서류 담당.
+**What** One file per role in `.claude/agents/`. Coordinator → analysis → debate (for/against) → decision → verification → execution → report, plus agents for development checks, monitoring and outside paperwork.
 
-**왜** 한 에이전트가 제안·승인·실행을 다 하면 스스로를 검사하게 됩니다.
+**Why** If one agent proposes, approves and executes, it ends up reviewing itself.
 
-**어떻게**
-- 제안자 / 거부권자 / 실행자 / 보고자를 서로 다른 에이전트로 둡니다.
-- 정의 파일 구성: frontmatter(`name`, `description`, `model`, `tools`) + `임무` / `출력 JSON 스키마` / `개별 규칙` / `공통 규칙`.
-- 도구는 최소: 분석가 `Read` 만, 판정·집행 `Read, Bash`, 웹 수집 담당은 `WebSearch, WebFetch` 만(파일·터미널 없음).
-- 서로 독립인 분석은 한 번에 병렬 호출, 감시 담당은 대상마다 하나씩(상한을 둡니다).
-- 서브에이전트가 다른 에이전트를 부를 수 없는 환경이었으므로, 조율자 역할은 **메인 세션**이 슬래시 명령으로 직접 맡습니다.
+**How**
+- The proposer, the vetoer, the executor and the reporter are different agents.
+- Layout of a definition file: frontmatter (`name`, `description`, `model`, `tools`) + `Mission` / `Output JSON schema` / `Specific rules` / `Common rules`.
+- Minimal tools: analysts get `Read` only, judging and execution get `Read, Bash`, the web collector gets only `WebSearch, WebFetch` (no files, no terminal).
+- Independent analyses are called in parallel in one go. Monitors run one per target (with an upper bound).
+- In the environment used, a subagent could not call other agents, so the **main session** acts as coordinator through a slash command.
 
-**한계** 에이전트를 늘리면 호출 비용과 관리할 파일이 늘어납니다. 역할이 많다고 품질이 좋아지는지는 측정하지 않았습니다.
+**Limits** More agents mean more call cost and more files to maintain. Whether more roles give better quality was not measured.
 
-템플릿: [agents](../templates/project/.claude/agents)
+Template: [agents](../templates/project/.claude/agents)

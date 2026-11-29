@@ -1,9 +1,9 @@
 ---
-description: 실패 복기 (실행 동작 없음)
+description: Failure post-mortem (no execution actions)
 ---
 
-1. 기록에서 실패한 사례를 읽는다.
-2. 원인을 규칙·자료·판단으로 나눈다.
-3. 재발 방지 교훈을 `data/lessons_learned.json` 에 짧게 남긴다.
+1. Read the failed cases from the records.
+2. Split the causes into rules, data and judgment.
+3. Write short lessons that prevent recurrence to `data/lessons_learned.json`.
 
-아무것도 실행하거나 전송하지 않는다.
+Execute and send nothing.

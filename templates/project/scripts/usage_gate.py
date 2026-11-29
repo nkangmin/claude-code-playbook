@@ -1,4 +1,4 @@
-"""사용 한도 문지기. run_headless.py 가 저장한 사용률을 보고 임계값 이상이면 종료코드 10."""
+"""Usage limit gate. Exits with code 10 if the utilization saved by run_headless.py is at or above the threshold."""
 import json
 import time
 from pathlib import Path
@@ -8,7 +8,7 @@ THRESHOLD = 0.97
 
 
 def parse_line(line: str) -> dict:
-    """stream-json 한 줄에서 창별 {utilization, resetsAt, status} 를 뽑는다."""
+    """Extracts per-window {utilization, resetsAt, status} from one stream-json line."""
     try:
         info = json.loads(line).get("rate_limit_info")
         if not isinstance(info, dict) or info.get("errorCode") == "credits_required":
@@ -32,7 +32,7 @@ def save(windows: dict) -> None:
 
 
 def blocked() -> bool:
-    """읽을 수 없으면 진행한다(fail-open). 더 엄격하게 하려면 True 를 돌려준다."""
+    """Proceeds if unreadable (fail-open). Return True here to be stricter."""
     try:
         windows = json.loads(CACHE.read_text())
     except (OSError, ValueError):

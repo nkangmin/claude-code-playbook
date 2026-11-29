@@ -1,19 +1,19 @@
-# 06. 토큰 절약과 한도 관리
+# 06. Saving tokens and managing limits
 
-**측정값** 라운드 입력 토큰 38,270 → 13,721 (약 64% 감소). 실제 전체 라운드는 측정하지 않았습니다. 아래 항목별 기여분도 따로 재지 않았습니다.
+**Measured** Input tokens per round went from 38,270 to 13,721 (about 64% less). A full real round was not measured. The contribution of each item below was not measured separately either.
 
-**어떻게**
-- `CLAUDE.md` 는 짧게, "세부는 docs/ 에, 필요할 때만 읽기".
-- 부를 에이전트만 부르기([04](04-code-first.md)), 단계 간 JSON 만 전달([02](02-json-handoff.md)).
-- 에이전트의 웹·MCP 차단, 읽을 파일 제한, 출력 길이 제한, 재시도 1회.
-- 대기·감시·반복은 코드가 합니다. 모델이 기다리거나 폴링하지 않습니다.
-- 무인 호출은 `--strict-mcp-config` 와 `--tools` 로 불필요한 도구 정의를 뺍니다.
-- 전역 지침: [CLAUDE.md](../templates/global/CLAUDE.md) — 필요한 부분만 읽기, 화면은 글자로 먼저, 서브에이전트 최소, 짧은 답, 요약 지침.
-- 전역 설정: [settings.json](../templates/global/settings.json) — 파일 읽기·MCP 출력 상한, 기본 서브에이전트 모델, 테스트 출력 줄이기 훅([filter-test-output.sh](../templates/global/filter-test-output.sh), `jq` 필요).
+**How**
+- Keep `CLAUDE.md` short: "details are in docs/, read them only when needed".
+- Call only the agents you need ([04](04-code-first.md)) and pass only JSON between steps ([02](02-json-handoff.md)).
+- Block web and MCP for agents, restrict which files they read, cap output length, retry once.
+- Code does the waiting, monitoring and repeating. The model never waits or polls.
+- For unattended calls, drop unneeded tool definitions with `--strict-mcp-config` and `--tools`.
+- Global instructions: [CLAUDE.md](../templates/global/CLAUDE.md) — read only the needed parts, read screens as text first, minimal subagents, short answers, compaction instructions.
+- Global settings: [settings.json](../templates/global/settings.json) — caps on file reads and MCP output, default subagent model, a hook that trims test output ([filter-test-output.sh](../templates/global/filter-test-output.sh), needs `jq`).
 
-**한도 관리** ([usage_gate.py](../templates/project/scripts/usage_gate.py))
-- `--output-format stream-json --verbose` 의 `rate_limit_event` 에서 사용률과 갱신 시각을 읽습니다.
-- 임계값(원본은 0.97)에 닿으면 새 일을 시작하지 않고 마무리합니다.
-- 원본은 라운드 전에 `claude -p /usage` 로 확인했습니다(모델 토큰 미사용).
+**Managing usage limits** ([usage_gate.py](../templates/project/scripts/usage_gate.py))
+- Read utilization and reset time from `rate_limit_event` in `--output-format stream-json --verbose`.
+- At the threshold (0.97 in the original), start no new work and wrap up.
+- The original checked with `claude -p /usage` before each round (uses no model tokens).
 
-**한계** 이벤트 형식은 문서로 보장된 계약이 아닐 수 있어 바뀌면 조용히 못 읽습니다. 원본은 못 읽으면 계속 진행(fail-open)합니다.
+**Limits** The event format may not be a documented contract; if it changes, reading fails silently. The original carries on when it cannot read it (fail-open).

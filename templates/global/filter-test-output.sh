@@ -1,5 +1,5 @@
 #!/bin/bash
-# 테스트 명령의 출력은 마지막 100줄만 Claude 에게 보낸다. 그 밖의 명령은 건드리지 않는다.
+# Send Claude only the last 100 lines of test command output. Other commands are left untouched.
 input=$(cat)
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command')
 pattern='^(npm test|pytest|go test)( [^;&|<>`$#\\[:cntrl:]]*)?$'

@@ -1,15 +1,15 @@
-# 04. 코드가 먼저 거르고 필요한 에이전트만 부르기
+# 04. Filter with code first, call only the agents you need
 
-**무엇** 수집·지표 계산·후보 선별은 파이썬이 하고, 코드가 "이번에 부를 에이전트" 목록을 파일로 씁니다.
+**What** Python does collection, metric calculation and candidate selection, then code writes a file listing the agents to call this time.
 
-**왜** 볼 것이 없으면 모델 호출이 0 이 됩니다.
+**Why** When there is nothing to look at, there are zero model calls.
 
-**어떻게** ([engine_filter.py](../templates/project/scripts/engine_filter.py))
-- `candidates()` → `agents(후보)` → 동시에 부를 묶음의 목록. 비면 호출 없음.
-- `data/engine_plan.md` 에 "순서대로, 괄호 안은 동시에, **여기 없는 에이전트는 부르지 않는다**" 를 적습니다.
-- 계산한 값은 후보 줄에 붙여 넘겨 에이전트가 다시 계산하지 않게 합니다.
-- 자료가 오래됐으면 후보를 만들지 않습니다.
-- 사후에 코드가 "엔진 후보 밖의 제안" 을 거절합니다.
-- 업무 유형(모드)마다 엔진·성향·에이전트 편성을 표로 관리합니다.
+**How** ([engine_filter.py](../templates/project/scripts/engine_filter.py))
+- `candidates()` → `agents(candidates)` → a list of groups to call concurrently. If empty, call nothing.
+- `data/engine_plan.md` says: "in order, parentheses run concurrently, **do not call agents that are not listed here**".
+- Computed values are attached to each candidate line so agents do not recompute them.
+- If the data is stale, no candidates are produced.
+- Afterwards, code rejects any proposal outside the engine's candidates.
+- Engine, risk profile and agent lineup are kept in a table per type of work (mode).
 
-**한계** 필터가 놓친 것은 에이전트가 볼 기회가 없습니다. 필터 기준 자체를 주기적으로 검토해야 합니다.
+**Limits** Agents never get a chance to see what the filter missed. Review the filter criteria periodically.

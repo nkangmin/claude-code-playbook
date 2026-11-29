@@ -1,14 +1,14 @@
-# 03. 코드가 판정하는 거부권
+# 03. A veto decided by code
 
-**무엇** 한도·금지 규칙의 통과 여부는 결정론적 코드가 정하고, 에이전트는 결과를 뒤집을 수 없습니다.
+**What** Deterministic code decides whether limits and prohibitions are satisfied, and agents cannot overturn the result.
 
-**왜** LLM 은 설득당하거나 계산을 틀릴 수 있습니다.
+**Why** An LLM can be talked into things or get arithmetic wrong.
 
-**어떻게**
-1. 제안 에이전트가 `data/proposal.json` 을 씁니다.
-2. 거부권 에이전트가 검사 스크립트를 실행해 결과를 그대로 보고합니다([verdict.py](../templates/project/scripts/verdict.py)).
-3. VETO 면 한 번만 수정, 또 VETO 면 종료.
-4. **실행 스크립트도 스스로 다시 검사합니다.** 에이전트가 검사를 건너뛰어도 막히게 합니다.
-5. 되돌릴 수 없는 동작은 이중 스위치(설정 값 + 사람이 직접 한 승인)가 모두 있어야 하고, 승인은 시간이 지나면 만료됩니다. 에이전트는 승인(무장)할 수 없고 해제만 할 수 있습니다.
+**How**
+1. The proposing agent writes `data/proposal.json`.
+2. The veto agent runs the check script and reports the result as is ([verdict.py](../templates/project/scripts/verdict.py)).
+3. On VETO, revise once. On a second VETO, stop.
+4. **The execution script checks again by itself**, so it is blocked even if an agent skips the check.
+5. Irreversible actions need two switches (a config value + an approval given directly by a person), and the approval expires over time. An agent cannot approve (arm); it can only disarm.
 
-**한계** 코드로 쓸 수 있는 규칙만 막힙니다. 규칙 코드를 에이전트가 고칠 수 없게 권한도 함께 막아야 합니다([05](05-hook-guard.md)). 검사 코드는 테스트로 지킵니다.
+**Limits** Only rules you can write as code are enforced. Permissions must also stop agents from editing the rule code ([05](05-hook-guard.md)). Protect the check code with tests.

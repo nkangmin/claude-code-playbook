@@ -1,4 +1,4 @@
-"""도구를 제한한 무인 호출 + 모델 대체. 사용: python3 scripts/run_headless.py "/round 1"  (먼저 claude --help 로 옵션 확인)"""
+"""Unattended call with restricted tools + model fallback. Usage: python3 scripts/run_headless.py "/round 1"  (check the options with claude --help first)"""
 import json
 import os
 import shutil
@@ -10,7 +10,7 @@ from pathlib import Path
 import usage_gate
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL, FALLBACK = "<상위 모델>", "opus"
+MODEL, FALLBACK = "<top model>", "opus"
 DENY = ["Edit(.env)", "Edit(.claude/**)", "Edit(scripts/**)"]
 
 
@@ -52,7 +52,7 @@ def main(argv: list[str]) -> int:
         return 10
     prompt = argv[0] if argv else "/round"
     code, denied = run(prompt, MODEL if not MODEL.startswith("<") else FALLBACK)
-    if denied:  # 추가 결제 대신 대체 모델
+    if denied:  # fallback model instead of buying credits
         code, _ = run(prompt, FALLBACK)
     return code
 
