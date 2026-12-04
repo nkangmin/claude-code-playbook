@@ -14,4 +14,12 @@
 
 - Scripts print only the answer (a count, a path, a verdict), not raw data, so less enters the context.
 
+**Example** (template output) With `data/items.json` = `[{"id":"A","score":0.9},{"id":"B","score":0.4}]`, `python3 scripts/engine_filter.py` writes:
+```text
+Agents to call (in order, parentheses run concurrently): (analyst) → (proposer) → (reviewer)
+Do not call agents that are not listed here.
+Candidates: [{"id": "A", "score": 0.9}]
+```
+With `[]` it prints `none`, and the round ends with zero model calls.
+
 **Limits** Agents never get a chance to see what the filter missed. Review the filter criteria periodically.

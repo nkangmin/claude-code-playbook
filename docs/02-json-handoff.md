@@ -13,4 +13,10 @@
 - For unattended `claude -p`, `--output-format json --json-schema '<schema>'` returns the answer in `structured_output`. It is missing when the model declines, so check it exists before use.
 - Pass large JSON through stdin (heredoc) instead of a command argument to avoid quoting problems.
 
+**Example** (template output)
+```bash
+echo '{"agent":"analyst","verdict":"APPROVED"}' | python3 scripts/pass_step.py analyst   # exit 0, saved to data/steps/analyst.json
+echo 'not json' | python3 scripts/pass_step.py analyst                                  # "Rejected: not JSON", exit 1
+```
+
 **Limits** "Follow the schema" is only an instruction. Important fields must be checked again in code.

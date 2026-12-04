@@ -15,4 +15,15 @@
 - `effort` can also be set per agent. `CLAUDE_CODE_SUBAGENT_MODEL` sets the default for agents without a model; with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` it overrides theirs too (v2.1.257+).
 - A skill or agent whose `model` differs from the session's starts without cache hits, so switching costs a full re-read.
 
+**Example** Frontmatter for a cheap, narrow role:
+```markdown
+---
+name: news-summary
+description: Summarizes collected headlines into 5 lines
+model: haiku
+tools: Read
+---
+```
+Check what actually ran: the `modelUsage` field in `claude -p --output-format json` lists the models used.
+
 **Limits** Model names, pricing and access depend on the account and the time. Environment variables or call arguments can override the frontmatter, so verify which model is actually used.

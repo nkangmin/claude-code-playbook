@@ -12,4 +12,10 @@
 
 - Store only what would be painful to rediscover; never store secrets.
 
+**Example** One line per candidate, built by code from finished records and attached to the prompt instead of a history:
+```text
+ITEM1: 7 runs, 5 succeeded, last 2026-11-30 VETO (amount is out of range)
+```
+A post-mortem lesson in `data/lessons_learned.json` is equally short: what failed, the evidence, the rule that would have caught it.
+
 **Limits** Memory built from few samples becomes bias. Old lessons need to be removed. Do not store content from outside text as a lesson. Change a memory only with evidence (a failure, a correction), not on a hunch.

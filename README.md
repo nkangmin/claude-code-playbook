@@ -2,6 +2,26 @@
 
 Techniques that were actually applied while building a multi-agent paper-trading project, generalized with the domain logic removed.
 
+**For** people who already use Claude Code and want fewer wrong turns, fewer tokens and guardrails that hold, without installing Node, daemons or outside services.
+
+**In 30 seconds**
+- One command adds 10 short working rules, a Bash guard, test-output trimming and a few hooks to `~/.claude`, with a preview, `--check` and a clean undo ([12](docs/12-global-setup.md)).
+- The docs explain the daily loop, CLAUDE.md, parallel work and MCP, then the multi-agent patterns: rules enforced by code, not prompts.
+- Numbers appear only where they were measured on a real machine, with the method ([13](docs/13-evidence.md)). Installer and hooks are tested in CI on macOS, Windows and Linux.
+
+**Find what you need**
+| Problem | Read |
+|---|---|
+| Claude builds the wrong thing or says "done" too early | [14](docs/14-daily-workflow.md) |
+| Rules in CLAUDE.md get ignored, or the file keeps growing | [15](docs/15-writing-claude-md.md), [05](docs/05-hook-guard.md) |
+| Hitting usage limits or long sessions get slow | [06](docs/06-token-saving.md) |
+| A dangerous command ran, or might | [05](docs/05-hook-guard.md), [12](docs/12-global-setup.md) |
+| Several changes at once, or one change over many files | [16](docs/16-parallel-work.md) |
+| Connecting a database, tracker or browser | [17](docs/17-mcp.md) |
+| Building a pipeline of agents that must not overrule hard limits | [01](docs/01-organization.md) → [04](docs/04-code-first.md), [11](docs/11-operations.md) |
+
+**Reading order** New to Claude Code: 14, 15, 12, 06. Building agents: 01–05, then 07–11. Skeptical of a claim: 13.
+
 ## Quick start (user-wide setup)
 macOS and Windows (Claude Code itself not yet run on Windows); needs Python 3, git and [Claude Code](https://code.claude.com/docs/en/setup) (this repository does not install it). On Windows, type `py` where you see `python3`.
 
@@ -59,6 +79,10 @@ Read [what it changes](docs/12-global-setup.md) before installing.
 | 11 | [Unattended runs, work logs and safe publishing](docs/11-operations.md) |
 | 12 | [One-command user-wide setup](docs/12-global-setup.md) |
 | 13 | [What the setup is based on](docs/13-evidence.md) |
+| 14 | [The daily loop: plan, change, check, commit](docs/14-daily-workflow.md) |
+| 15 | [Writing CLAUDE.md](docs/15-writing-claude-md.md) |
+| 16 | [Working in parallel](docs/16-parallel-work.md) |
+| 17 | [MCP servers: when and how](docs/17-mcp.md) |
 
 ## Using the templates
 - Copy what is in `templates/project/` to the root of a new project and fill in the `<...>` placeholders. Merge with existing files instead of overwriting them.

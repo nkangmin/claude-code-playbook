@@ -10,4 +10,11 @@
 - Results are reference material only: they are not wired into the execution path and nothing waits for them.
 - On hitting a limit, a Claude agent takes over and says so. No purchases.
 
+**Example** What goes out and what comes back:
+```text
+Sent:     "List public headlines about ITEM1 from 2026-11-01 to 2026-11-30 with source links."
+Kept:     {"date": "...", "headline": "...", "url": "..."}   (only these fields, dead links removed)
+Dropped:  any "opinion", "recommendation" or "you should" text
+```
+
 **Limits** A model that invents nonexistent links was excluded. A live link does not confirm that the content is true. What you send to an external service cannot be taken back.

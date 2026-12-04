@@ -13,4 +13,15 @@
 
 6. When the judgement cannot be code, a separate checker with a clean context (no proposer conversation, only the output and the criteria) is the next best thing. Anthropic found tuning a separate evaluator to be skeptical far easier than making a generator critical of its own work.
 
+**Example** (template output) A proposal with one amount over the limit of 100:
+```bash
+echo '{"actions":[{"amount":50},{"amount":250}]}' > data/proposal.json
+python3 scripts/verdict.py data/proposal.json; echo $?
+```
+```text
+{"verdict": "VETO", "violations": ["amount is out of range"]}
+1
+```
+The agent may explain the VETO, but cannot turn exit code 1 into an approval.
+
 **Limits** Only rules you can write as code are enforced. Permissions must also stop agents from editing the rule code ([05](05-hook-guard.md)). Protect the check code with tests.

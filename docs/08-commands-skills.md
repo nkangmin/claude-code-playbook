@@ -10,4 +10,19 @@
 - For other tools, keep the rules in `AGENTS.md` and put `@AGENTS.md` in `CLAUDE.md` (an import) instead of a second copy.
 - Check the config itself: broken frontmatter or a hook path that does not exist fails quietly. Linters such as [agnix](https://github.com/agent-sh/agnix) exist; the unit tests here cover the hooks.
 
+**Example** Start of [round/SKILL.md](../templates/project/.claude/skills/round/SKILL.md): numbered steps that branch on exit codes, then absolute rules.
+```markdown
+---
+name: round
+disable-model-invocation: true
+description: One round of agent work
+argument-hint: "[round]"
+---
+0. If `python3 scripts/usage_gate.py` exits with 10, stop.
+1. Run `python3 scripts/engine_filter.py` and read `data/engine_plan.md`. Call only the listed agents. If there are none, finish.
+...
+## Absolute rules
+- Never overturn a VETO or skip the check.
+```
+
 **Limits** Copies drift apart when only one side is edited. Skills are instructions and enforce nothing.

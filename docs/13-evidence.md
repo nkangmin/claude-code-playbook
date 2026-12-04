@@ -15,7 +15,7 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | Source | Used for |
 |---|---|
 | [Best practices](https://code.claude.com/docs/en/best-practices) | Verify with evidence; put enforcement in hooks, not prose |
-| [Memory](https://code.claude.com/docs/en/memory) | Short `CLAUDE.md` |
+| [Memory](https://code.claude.com/docs/en/memory) | Short `CLAUDE.md`; file locations, imports, under 200 lines ([15](15-writing-claude-md.md)) |
 | [Hooks](https://code.claude.com/docs/en/hooks) | Hook input and output format |
 | [Permissions](https://code.claude.com/docs/en/permissions) | Deny rule syntax and its gaps |
 | [Status line](https://code.claude.com/docs/en/statusline) | Context and limit fields; `used_percentage` is of the auto-compact window since v2.1.336 |
@@ -26,6 +26,9 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | [Skills](https://code.claude.com/docs/en/skills) | Commands moved to `.claude/skills/`, `disable-model-invocation` ([08](08-commands-skills.md)) |
 | [Headless](https://code.claude.com/docs/en/headless) | `--json-schema` / `structured_output`, `--bare`, turn and budget caps ([02](02-json-handoff.md), [11](11-operations.md)) |
 | [Prompt caching](https://code.claude.com/docs/en/prompt-caching) | Model and effort switches, TTL, `/usage` ([06](06-token-saving.md)) |
+| [Common workflows](https://code.claude.com/docs/en/common-workflows) | Plan mode, `--worktree` and `.worktreeinclude` ([14](14-daily-workflow.md), [16](16-parallel-work.md)); read December 2026 |
+| [Checkpointing](https://code.claude.com/docs/en/checkpointing) | What `/rewind` restores and what it does not ([14](14-daily-workflow.md)); read December 2026 |
+| [MCP](https://code.claude.com/docs/en/mcp) | `claude mcp add`, scopes, `${VAR}` in `.mcp.json`, output limits, tool search ([17](17-mcp.md)); partly read, December 2026 |
 | [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) | A separate skeptical evaluator ([03](03-code-veto.md)) |
 | [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | Progress file and git between sessions ([11](11-operations.md)) |
 | [Multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | 90.2% better at about 15× tokens ([01](01-organization.md)) |
