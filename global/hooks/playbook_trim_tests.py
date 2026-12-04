@@ -8,6 +8,7 @@ Based on the example at https://code.claude.com/docs/en/costs. `pipefail` keeps
 the test's exit code. Commands with pipes, redirects or chaining are left alone.
 """
 import json
+import os
 import re
 import sys
 
@@ -17,6 +18,8 @@ PATTERN = re.compile(r"(npm test|pytest|go test)( [^;&|<>`$#\\\x00-\x1f]*)?")
 
 
 def main():
+    if {"trim", "all"} & set(os.environ.get("PLAYBOOK_DISABLED_HOOKS", "").replace(",", " ").split()):
+        return 0
     try:
         data = json.loads(sys.stdin.buffer.read())
         if data.get("tool_name", "Bash") != "Bash":

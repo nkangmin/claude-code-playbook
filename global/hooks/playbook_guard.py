@@ -5,6 +5,7 @@ It only asks; it never approves anything. It is a guard against mistakes, not a
 security boundary: a rewritten command can get past a pattern.
 """
 import json
+import os
 import re
 import sys
 
@@ -84,6 +85,8 @@ def check(command):
 
 
 def main():
+    if {"guard", "all"} & set(os.environ.get("PLAYBOOK_DISABLED_HOOKS", "").replace(",", " ").split()):
+        return 0
     try:
         command = json.loads(sys.stdin.buffer.read())["tool_input"]["command"]
         reason = check(command)

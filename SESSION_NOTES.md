@@ -55,3 +55,15 @@
 - docs 01~09, 11~13: 서브에이전트 3단 중첩·frontmatter, structured_output, 별도 평가자, 훅 onFailure·deny 한계·허니토큰, 캐시 규칙, skills 이전, `.claude/rules` paths·MEMORY.md 200줄/25KB, 턴·예산 상한·`--bare`, statusline 퍼센트 기준(v2.1.336+ 압축 창 기준).
 - 적용 안 함(다음 후보): Stop 게이트(taskmaster), 실패 연속 넛지 훅, agnix(런타임 필요), 실제 실패 20~50개로 평가 세트(pass^k).
 - 확인 안 함: `autoDreamEnabled` 실효(설정 문서에 없음), 새 문서 항목들의 품질 효과, global/CLAUDE.*.md는 바꾸지 않음(규칙 수 유지).
+
+## 2026-12-05 남은 후보 전부 진행
+- `install.py --check`: 설치본과 저장소 차이(훅 파일, settings 훅 누락, 오래된 규칙 블록)를 보고, 다르면 종료 코드 1. CI에도 추가.
+- `PLAYBOOK_DISABLED_HOOKS=guard,trim,nudge,compact,stop|all`: 훅은 설치된 채로 아무것도 안 하고 끝남.
+- 새 훅(기본 설치): `playbook_nudge.py`(PostToolUseFailure Bash, 연속 3번 실패 시 접근 바꾸라고 알림), `playbook_compact.py`(SessionStart compact, 프로젝트 루트의 PLAN.md/PROGRESS.md/SESSION_NOTES.md 끝 8,000자 재주입). 규칙 재주입은 안 함: 공식 문서상 CLAUDE.md는 compact 후 다시 읽힘.
+- `playbook_stop.py`: `--stop-gate`로만 설치. 코드 파일 수정 후 명령을 안 돌렸으면 한 번만 막음.
+- 설치기: 훅을 PreToolUse 외 이벤트에도 넣고 빼도록 일반화(EVENTS, STOP).
+- 측정 `global/session_replay.py`(로그 151개): Bash 실패 108번 중 nudge 3번, 503턴 중 Stop 게이트 1번(0.2%), compact 57번(10세션).
+- 평가 세트: `global/eval_mine.py` → `~/.claude/playbook-evals/candidates.jsonl`(저장소 밖) 21개 후보(교정 19, 중단 2, 잡음 섞임). `global/eval_run.py`는 임시 복사본에서 `claude -p`를 k번 돌려 pass@k/pass^k. `--run` 없으면 횟수만 보여줌.
+- 테스트 19개 통과. docs 06, 09, 12, 13 반영.
+- 못 한 것: `~/.claude` 재설치(자동 모드 권한 검사가 막음). 지금 설치본 가드는 저장소보다 오래됨(`--check`로 확인). 직접 `python3 install.py --apply --lang ko` 실행 필요(규칙 블록은 같아서 재설치 불필요).
+- 확인 안 함: 새 훅의 품질 효과, 후보 검토와 `eval_run.py --run` 실제 실행(사용량 소모), Windows에서 새 훅, settings `env`가 훅에 전달되는지(문서 미기재, Bash에선 보임).

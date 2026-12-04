@@ -61,7 +61,7 @@ Prompt suggestions can also be turned off in the desktop app settings.
 - Pick model and effort at the start. Switching model (or using a skill or agent with another `model`) re-reads the whole history with no cache hits; effort changes do too on older models.
 - The cache survives a gap of five minutes or one hour depending on account and settings (`promptCacheTtl`); a long pause in a long session re-pays the history.
 - `/usage` shows cache misses and the behaviours behind 10% or more of recent usage.
-- When the same command keeps failing, stop and change approach rather than retrying; [token-optimizer](https://github.com/alexgreensh/token-optimizer) does this with a hook that nudges after repeated failures (not used here).
+- When the same command keeps failing, stop and change approach rather than retrying; [token-optimizer](https://github.com/alexgreensh/token-optimizer) does this with a hook that nudges after repeated failures; the installer adds a similar one ([12](12-global-setup.md)).
 
 **Undo**
 1. Before merging, copy `~/.claude/settings.json`, `CLAUDE.md`, `skills/synced` and `plugins/synced` to a backup folder.

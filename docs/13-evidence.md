@@ -31,7 +31,7 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | [Multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | 90.2% better at about 15× tokens ([01](01-organization.md)) |
 | [Honeytokens](https://www.anthropic.com/research/honeytokens) | About 93% of escapes would have been stopped ([05](05-hook-guard.md)) |
 | [Components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | Say what memory is for, not how to use it ([09](09-memory.md)) |
-| [Demystifying evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | Start with 20-50 tasks from real failures; pass^k for consistency. Not applied yet |
+| [Demystifying evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | Start with 20-50 tasks from real failures; pass^k for consistency. [eval_mine.py](../global/eval_mine.py), [eval_run.py](../global/eval_run.py) |
 
 Docs and posts read in December 2026. CLI flags were checked on Claude Code 2.1.332 (`--max-turns`, `--permission-prompts none`).
 
@@ -55,13 +55,13 @@ READMEs of Claude Code and agent repositories with many stars, downloads or reco
 | [defending-code-reference-harness](https://github.com/anthropics/defending-code-reference-harness) | Finder → critic → judge in clean contexts | Note in [01](01-organization.md) |
 | [ratchet](https://github.com/itsthecsguy/ratchet) | Confirmed finding → rule + test, logging before blocking | Note in [05](05-hook-guard.md) |
 | [cc-safety-net](https://github.com/kenryu42/cc-safety-net) | Guard shell reads of secrets | Guard asks before `cat .env`, `~/.ssh`, `~/.aws` |
-| [planning-with-files](https://github.com/OthmanAdi/planning-with-files) | Plan file re-read after compaction (13.3 → 5.0 turns, its own run) | Note in [09](09-memory.md) |
+| [planning-with-files](https://github.com/OthmanAdi/planning-with-files) | Plan file re-read after compaction (13.3 → 5.0 turns, its own run) | [playbook_compact.py](../global/hooks/playbook_compact.py) |
 | [context-mode](https://github.com/mksglu/context-mode) | Tools return the answer, not raw data | Note in [04](04-code-first.md) |
-| [token-optimizer](https://github.com/alexgreensh/token-optimizer) | Nudge after repeated failures | Habit in [06](06-token-saving.md) |
+| [token-optimizer](https://github.com/alexgreensh/token-optimizer) | Nudge after repeated failures | [playbook_nudge.py](../global/hooks/playbook_nudge.py) |
 | [agnix](https://github.com/agent-sh/agnix) | Lint agent config files | Mentioned in [08](08-commands-skills.md); not installed (extra runtime) |
 | [backpass](https://github.com/kunchenguid/backpass), [claude-reflect](https://github.com/BayramAnnakov/claude-reflect) | Change memory only with evidence | One line in [09](09-memory.md) |
-| [taskmaster](https://github.com/blader/taskmaster) | Stop gate on a fixed done token | Not applied: same reason as the gstack Stop hook |
-| [superpowers](https://github.com/obra/superpowers), [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code), [security-audit-skill](https://github.com/cloudflare/security-audit-skill), [autoresearch](https://github.com/karpathy/autoresearch) | Re-inject rules after compaction; Stop gates; a separate refuter; keep-or-discard loops | Not applied: unmeasured, or more rules and hooks than they would save |
+| [taskmaster](https://github.com/blader/taskmaster) | Stop gate on a fixed done token | Opt-in [playbook_stop.py](../global/hooks/playbook_stop.py), checking for a command after the last code edit instead of a token |
+| [superpowers](https://github.com/obra/superpowers), [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code), [security-audit-skill](https://github.com/cloudflare/security-audit-skill), [autoresearch](https://github.com/karpathy/autoresearch) | Re-inject rules after compaction; Stop gates; a separate refuter; keep-or-discard loops | Rules not re-injected: the [memory docs](https://code.claude.com/docs/en/memory) say `CLAUDE.md` is re-read after `/compact`. Stop gate opt-in only (fired on 0.2% of past turns). Others not applied: unmeasured |
 
 Also read, not applied: opencode, Codex, Gemini CLI, Cline, OpenHands, deer-flow, oh-my-openagent, pi, ruflo, Playwright MCP, claude-code-action, Agent SDK, agency-agents, gsd, addyosmani/agent-skills, anthropics/skills, awesome-claude-code. They are other harnesses, need extra runtimes or services, or repeat what is already here.
 

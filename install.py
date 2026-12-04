@@ -6,7 +6,9 @@
   python3 install.py                 show what would change (writes nothing)
   python3 install.py --apply         install the safe profile
   python3 install.py --apply --lean  also install the aggressive token savers
+  python3 install.py --apply --stop-gate   also add the opt-in Stop hook (docs/12)
   python3 install.py --uninstall     remove what this installer added
+  python3 install.py --check         report where the installed copy differs from this repo
   --lang ko   Korean CLAUDE.md rules      --claude-dir DIR   default ~/.claude
 
 Existing values are never overwritten: only missing keys and list items are added.
@@ -23,12 +25,20 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parent / "global"
 BEGIN, END = "<!-- playbook:begin -->", "<!-- playbook:end -->"
 MANIFEST = "playbook-manifest.json"
-HOOKS = ["playbook_guard.py", "playbook_trim_tests.py", "playbook_statusline.py"]
+HOOKS = ["playbook_guard.py", "playbook_trim_tests.py", "playbook_statusline.py",
+         "playbook_nudge.py", "playbook_compact.py", "playbook_stop.py"]
+# (event, matcher on macOS/Linux, matcher on Windows, file); None = no matcher
+EVENTS = [("PreToolUse", "Bash", "Bash|PowerShell", HOOKS[0]),
+          ("PreToolUse", "Bash", "Bash", HOOKS[1]),
+          ("PostToolUseFailure", "Bash", "Bash", HOOKS[3]),
+          ("SessionStart", "compact", "compact", HOOKS[4])]
+STOP = ("Stop", None, None, HOOKS[5])
 WINDOWS = os.name == "nt"
 
 
-def commands(root):
-    """(status line command, [(matcher, hook handler)]) for this operating system."""
+def commands(root, stop_gate=False):
+    """(status line command, [(event, matcher, hook handler)]) for this operating system."""
+    events = EVENTS + [STOP] * stop_gate
     if not WINDOWS:
         default = Path("~/.claude").expanduser().resolve()
         folder = "$HOME/.claude" if root == default else str(root)
@@ -37,11 +47,11 @@ def commands(root):
             return 'python3 "%s/hooks/%s"' % (folder, name)
 
         return line("playbook_statusline.py"), [
-            ("Bash", {"type": "command", "command": line(name)}) for name in HOOKS[:2]]
+            (event, matcher, {"type": "command", "command": line(name)}) for event, matcher, _, name in events]
     # Windows: hooks are spawned directly (exec form), so no shell or "python3" name is needed.
     python = Path(sys.executable).as_posix()
-    handlers = [(matcher, {"type": "command", "command": python, "args": [(root / "hooks" / name).as_posix()]})
-                for matcher, name in (("Bash|PowerShell", HOOKS[0]), ("Bash", HOOKS[1]))]
+    handlers = [(event, matcher, {"type": "command", "command": python, "args": [(root / "hooks" / name).as_posix()]})
+                for event, _, matcher, name in events]
     # The status line has no exec form. It runs in Git Bash, or in PowerShell when Git is absent.
     status = '"%s" "%s"' % (python, (root / "hooks" / HOOKS[2]).as_posix())
     return status if shutil.which("git") else "& " + status, handlers
@@ -85,12 +95,13 @@ def parent(settings, path):
 
 def has_hook(settings, handler):
     return any(h == handler
-               for group in settings.get("hooks", {}).get("PreToolUse", [])
+               for groups in settings.get("hooks", {}).values() if isinstance(groups, list)
+               for group in groups if isinstance(group, dict)
                for h in group.get("hooks", []))
 
 
-def merge(settings, lean, root, record):
-    status, hooks = commands(root)
+def merge(settings, lean, root, record, stop_gate=False):
+    status, hooks = commands(root, stop_gate)
     values, lists = profile(lean, status)
     changes = []
     for path, value in values.items():
@@ -108,12 +119,13 @@ def merge(settings, lean, root, record):
                 target.append(item)
                 record["items"].append([list(path), item])
                 changes.append("add %s: %s" % (".".join(path), item))
-    for matcher, handler in hooks:
+    for event, matcher, handler in hooks:
         if not has_hook(settings, handler):
-            settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append(
-                {"matcher": matcher, "hooks": [handler]})
+            group = {"matcher": matcher, "hooks": [handler]} if matcher else {"hooks": [handler]}
+            settings.setdefault("hooks", {}).setdefault(event, []).append(group)
             record["hooks"].append(handler)
-            changes.append("add PreToolUse hook (%s): %s" % (matcher, " ".join([handler["command"], *handler.get("args", [])])))
+            changes.append("add %s hook (%s): %s" % (event, matcher or "all",
+                                                    " ".join([handler["command"], *handler.get("args", [])])))
     return changes
 
 
@@ -127,15 +139,17 @@ def unmerge(settings, record):
         target = parent(settings, path).get(path[-1], [])
         if item in target:
             target.remove(item)
-    groups = settings.get("hooks", {}).get("PreToolUse", [])
     # manifests written by the first version stored the command string only
     ours = [{"type": "command", "command": h} if isinstance(h, str) else h for h in record["hooks"]]
-    for group in groups:
-        group["hooks"] = [h for h in group.get("hooks", []) if h not in ours]
-    if "hooks" in settings:
-        settings["hooks"]["PreToolUse"] = [g for g in groups if g["hooks"]]
-        if not settings["hooks"]["PreToolUse"]:
-            del settings["hooks"]["PreToolUse"]
+    for event, groups in list(settings.get("hooks", {}).items()):
+        if not isinstance(groups, list):
+            continue
+        for group in groups:
+            if isinstance(group, dict) and "hooks" in group:
+                group["hooks"] = [h for h in group["hooks"] if h not in ours]
+        settings["hooks"][event] = [g for g in groups if not isinstance(g, dict) or g.get("hooks")]
+        if not settings["hooks"][event]:
+            del settings["hooks"][event]
     # drop containers that became empty
     for outer, inner in (("permissions", "deny"), (None, "permissions"), (None, "env"), (None, "hooks")):
         node = settings.get(outer, {}) if outer else settings
@@ -185,12 +199,34 @@ def backup(root):
     return folder
 
 
+def check(root, settings, record, md):
+    """What differs between the installed copy and this repo. Writes nothing."""
+    problems = []
+    for name in HOOKS:
+        target = root / "hooks" / name
+        if not target.exists():
+            problems.append("hooks/%s is missing" % name)
+        elif digest(target) != digest(SOURCE / "hooks" / name):
+            problems.append("hooks/%s differs from the repo" % name)
+    for handler in record["hooks"]:
+        if isinstance(handler, dict) and not has_hook(settings, handler):
+            problems.append("hook no longer in settings.json: %s" % handler["command"])
+    if not record["md"] or record["md"] not in md:
+        problems.append("CLAUDE.md rules block is missing or was edited")
+    elif not any(record["md"] == "%s\n%s%s\n" % (BEGIN, (SOURCE / ("CLAUDE.%s.md" % lang)).read_text(encoding="utf-8"), END)
+                 for lang in ("en", "ko")):
+        problems.append("CLAUDE.md rules are older than the repo (--uninstall, then --apply)")
+    return problems
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")
     mode.add_argument("--uninstall", action="store_true")
+    mode.add_argument("--check", action="store_true")
     ap.add_argument("--lean", action="store_true")
+    ap.add_argument("--stop-gate", action="store_true")
     ap.add_argument("--lang", choices=["en", "ko"], default="en")
     ap.add_argument("--claude-dir", default=os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude")
     args = ap.parse_args(argv)
@@ -200,6 +236,13 @@ def main(argv=None):
     settings = load_json(settings_path, {})
     record = load_json(manifest_path, {"values": [], "items": [], "hooks": [], "files": {}, "md": None})
     md = md_path.read_text(encoding="utf-8-sig") if md_path.exists() else ""
+
+    if args.check:
+        problems = check(root, settings, record, md) if manifest_path.exists() else ["not installed"]
+        print("Target: %s" % root)
+        for problem in problems or ["matches this repo"]:
+            print("  - " + problem)
+        return 1 if problems else 0
 
     if args.uninstall:
         if not manifest_path.exists():
@@ -222,7 +265,7 @@ def main(argv=None):
         print("Removed what the installer added. Values you changed afterwards were left alone.")
         return 0
 
-    changes = merge(settings, args.lean, root, record)
+    changes = merge(settings, args.lean, root, record, args.stop_gate)
 
     copies = []
     for name in HOOKS:

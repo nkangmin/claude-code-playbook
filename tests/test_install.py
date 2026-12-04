@@ -2,6 +2,8 @@
 import contextlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -113,6 +115,25 @@ class Installer(unittest.TestCase):
         self.assertEqual(read(self.dir / "settings.json"), self.original)
 
 
+    def test_check_reports_drift(self):
+        self.assertEqual(run(self.dir, "--check"), 1)  # not installed
+        run(self.dir, "--apply")
+        self.assertEqual(run(self.dir, "--check"), 0)
+        (self.dir / "hooks" / "playbook_nudge.py").write_text("old")
+        self.assertEqual(run(self.dir, "--check"), 1)
+
+    def test_new_events_and_opt_in_stop_gate(self):
+        run(self.dir, "--apply")
+        hooks = read(self.dir / "settings.json")["hooks"]
+        self.assertEqual(hooks["PostToolUseFailure"][0]["matcher"], "Bash")
+        self.assertEqual(hooks["SessionStart"][0]["matcher"], "compact")
+        self.assertNotIn("Stop", hooks)
+        run(self.dir, "--apply", "--stop-gate")
+        self.assertNotIn("matcher", read(self.dir / "settings.json")["hooks"]["Stop"][0])
+        run(self.dir, "--uninstall")
+        self.assertEqual(read(self.dir / "settings.json"), self.original)
+
+
 class Hooks(unittest.TestCase):
     def test_guard_asks_only_for_risky_commands(self):
         for command in ["rm -rf build", "rm -r x", "git push --force", "git push -f origin main",
@@ -163,6 +184,61 @@ class Hooks(unittest.TestCase):
                                    "timeout": 5})
         for command in ["pytest; ls", "pytest | head", "python3 x.py", "pytest $(x)", "pytest\nls", "pytestx"]:
             self.assertIsNone(hook("playbook_trim_tests.py", command), command)
+
+    def log(self, *items):
+        path = Path(tempfile.mkdtemp()) / "s.jsonl"
+        self.addCleanup(lambda: path.unlink() or path.parent.rmdir())
+        path.write_text("".join(json.dumps(i) + "\n" for i in items))
+        return str(path)
+
+    def call(self, name, data, env=None):
+        out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / name)], input=json.dumps(data),
+                             capture_output=True, text=True, check=True, env=env).stdout
+        return out
+
+    def test_nudge_after_three_failures_in_a_row(self):
+        def bash(n, error):
+            return [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": n, "name": "Bash"}]}},
+                    {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": n, "is_error": error}]}}]
+        two = self.log(*bash("a", True), *bash("b", False), *bash("c", True), *bash("d", True))
+        one = self.log(*bash("c", True), *bash("b", False), *bash("d", True))
+        out = self.call("playbook_nudge.py", {"tool_name": "Bash", "tool_use_id": "e", "transcript_path": two})
+        self.assertIn("3 Bash calls in a row", json.loads(out)["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(self.call("playbook_nudge.py", {"tool_name": "Bash", "tool_use_id": "e", "transcript_path": one}), "")
+        env = dict(os.environ, PLAYBOOK_DISABLED_HOOKS="guard,nudge")
+        self.assertEqual(self.call("playbook_nudge.py", {"tool_name": "Bash", "tool_use_id": "e", "transcript_path": two}, env), "")
+
+    def test_stop_gate_blocks_once_for_unverified_code_edits(self):
+        def use(name, **inp):
+            return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": inp}]}}
+        ask = {"type": "user", "message": {"content": "fix it"}}
+        code = self.log(ask, use("Bash", command="ls"), use("Edit", file_path="a.py"))
+        tested = self.log(ask, use("Edit", file_path="a.py"), use("Bash", command="pytest"))
+        notes = self.log(ask, use("Edit", file_path="README.md"))
+        earlier = self.log(use("Edit", file_path="a.py"), ask, use("Read", file_path="a.py"))
+        self.assertEqual(json.loads(self.call("playbook_stop.py", {"transcript_path": code}))["decision"], "block")
+        self.assertEqual(self.call("playbook_stop.py", {"transcript_path": code, "stop_hook_active": True}), "")
+        for path in (tested, notes, earlier):
+            self.assertEqual(self.call("playbook_stop.py", {"transcript_path": path}), "")
+
+    def test_compact_reinjects_progress_file_only(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        self.assertEqual(self.call("playbook_compact.py", {"cwd": str(folder)}, env), "")
+        (folder / "PLAN.md").write_text("step 2 of 5\n" + "x" * 9000)
+        out = self.call("playbook_compact.py", {"cwd": str(folder)}, env)
+        self.assertTrue(out.startswith("Progress file PLAN.md"))
+        self.assertLess(len(out), 10000)
+
+    def test_eval_mine_and_scores(self):
+        sys.path.insert(0, str(ROOT / "global"))
+        import eval_mine
+        import eval_run
+        say = [{"type": "user", "message": {"content": t}} for t in ("fix the bug", "아니 다시 해", "thanks")]
+        found = list(eval_mine.candidates(say, "s"))
+        self.assertEqual([(c["kind"], c["task"]) for c in found], [("corrected", "fix the bug")])
+        self.assertEqual(eval_run.scores({"a": [True, True], "b": [True, False], "c": [False, False]}), (2 / 3, 1 / 3))
 
 
 if __name__ == "__main__":
