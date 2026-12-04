@@ -1,7 +1,7 @@
 {
   "name": "starter-kit",
-  "version": "1.1.0",
-  "description": "Guard for risky Bash commands, trimmed test output, a failure nudge, plan-file re-injection after compaction, plus searcher/implementer/reviewer agents and /team, /handoff and /kit-init skills.",
+  "version": "1.2.0",
+  "description": "Guard for risky Bash commands, a guard against whole-file reads of large files, trimmed test output, a failure nudge, plan-file re-injection after compaction, plus searcher/implementer/reviewer/web-reader agents and /team, /handoff and /kit-init skills.",
   "author": {
     "name": "nkangmin"
   },

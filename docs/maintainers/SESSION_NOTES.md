@@ -107,3 +107,11 @@
 - A: 과제 3개 추가(semver, money, inventory, 총 9개). haiku 1회 파일럿 모두 통과 → 통과율 천장, 토큰·비용 비교로 전환. `eval_run.py --vanilla`(`--setting-sources project,local`)로 켬/끔 비교 준비, 끔에서 사용자 규칙·가드가 빠지는 것 확인. 전체 켬/끔 실행은 사용자 승인 대기(사용량 소모).
 - D: CHANGELOG.md, docs/maintainers/LISTING.md(설명, topics, awesome 목록 문안), README 실제 화면.
 - 남은 일: 켬/끔 전체 실행(승인 후), GitHub 이름 변경·topics·태그 v1.1.0·목록 제출(사용자), 더 어려운 과제(실제 실패에서).
+
+## 2026-12-05 후속 5: 1.2.0 (토큰: 큰 출력)
+- 사용자 결정: 전체 켬/끔 실행은 기능을 더한 뒤 마지막에. 토큰 절감 우선.
+- 측정(메인 세션만, 서브에이전트 기록 제외 — 처음엔 포함해서 WebFetch 23%로 잘못 봤음): Bash 44.5%, MCP 30.6%, Read 15.1%, WebSearch 4.0%.
+- Claude Code는 Bash 출력이 약 12~15KB를 넘으면 파일+2KB 미리보기로 바꾼다(시험). `BASH_MAX_OUTPUT_LENGTH`(문서화됨)로 낮출 수 있음. 그래서 Bash 감싸기는 하지 않음.
+- 읽기 가드 훅(20KB 넘는 범위 없는 Read 거부): 재생 추정 7.3%, 작은 시험 150k/194k vs 191k/262k(각 2회).
+- web-reader 에이전트(sonnet), 규칙 한 줄. 이 앱에선 2.4%.
+- tools/output_replay.py 추가. 남은 일: 전체 켬/끔 실행(사용자 승인), GitHub 이름 변경 등.

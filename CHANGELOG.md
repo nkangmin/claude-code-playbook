@@ -2,6 +2,12 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.2.0 (2026-12-05)
+- **Read guard hook:** stops a Read of a text file over 20 KB without offset or limit and asks for a search and a range; `limit` reads it whole on purpose. Replay estimate 7.3% of tool-result characters on one machine; in a small test 150k and 194k tokens with it, 191k and 262k without.
+- **web-reader agent** (sonnet): web pages come back as an answer of at most 10 lines with sources; one rule line points web reading at it.
+- **tools/output_replay.py:** shows where tool output goes in your own main-session logs and estimates both savings.
+- Not added: wrapping all Bash commands. Claude Code already saves large Bash output to a file with a 2 KB preview (tested), so the leak was reading that file back whole, which the read guard covers.
+
 ## 1.1.0 (2026-12-05)
 - **Plugin:** the plugin now also ships the searcher, implementer and reviewer agents and the `/team`, `/handoff` and `/kit-init` skills (copies of `templates/basic`, kept equal by a test).
 - **`/kit-init`:** writes a project CLAUDE.md of at most 15 lines from commands it actually ran; never overwrites an existing one.

@@ -27,16 +27,17 @@ SOURCE = Path(__file__).resolve().parent / "setup"
 BEGIN, END = "<!-- playbook:begin -->", "<!-- playbook:end -->"
 MANIFEST = "playbook-manifest.json"
 HOOKS = ["playbook_guard.py", "playbook_trim_tests.py", "playbook_statusline.py",
-         "playbook_nudge.py", "playbook_compact.py", "playbook_stop.py"]
+         "playbook_nudge.py", "playbook_compact.py", "playbook_stop.py", "playbook_read_guard.py"]
 # (event, matcher on macOS/Linux, matcher on Windows, file); None = no matcher
 EVENTS = [("PreToolUse", "Bash", "Bash|PowerShell", HOOKS[0]),
           ("PreToolUse", "Bash", "Bash", HOOKS[1]),
           ("PostToolUseFailure", "Bash", "Bash", HOOKS[3]),
-          ("SessionStart", "compact", "compact", HOOKS[4])]
+          ("SessionStart", "compact", "compact", HOOKS[4]),
+          ("PreToolUse", "Read", "Read", HOOKS[6])]
 STOP = ("Stop", None, None, HOOKS[5])
 # --agents: task-sized team and skills, copied from templates/basic/.claude (paths relative to ~/.claude)
 TEAM_SOURCE = Path(__file__).resolve().parent / "templates" / "basic" / ".claude"
-TEAM = ["agents/searcher.md", "agents/implementer.md", "agents/reviewer.md",
+TEAM = ["agents/searcher.md", "agents/implementer.md", "agents/reviewer.md", "agents/web-reader.md",
         "skills/team/SKILL.md", "skills/handoff/SKILL.md", "skills/kit-init/SKILL.md"]
 
 

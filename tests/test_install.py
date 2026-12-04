@@ -94,7 +94,7 @@ class Installer(unittest.TestCase):
             run(self.dir, "--apply")
             settings = read(self.dir / "settings.json")
             groups = settings["hooks"]["PreToolUse"][1:]
-            self.assertEqual([g["matcher"] for g in groups], ["Bash|PowerShell", "Bash"])
+            self.assertEqual([g["matcher"] for g in groups], ["Bash|PowerShell", "Bash", "Read"])
             for group in groups:
                 handler = group["hooks"][0]
                 self.assertEqual(handler["command"], Path(sys.executable).as_posix())
@@ -196,6 +196,60 @@ class Team(unittest.TestCase):
         self.addCleanup(shutil.rmtree, folder)
         self.assertEqual(run(folder, "--apply"), 0)
         self.assertFalse((folder / "agents").exists())
+
+
+class ReadGuard(unittest.TestCase):
+    def run_guard(self, tool_input, env=None):
+        out = subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / "playbook_read_guard.py")],
+                             input=json.dumps({"tool_input": tool_input}), capture_output=True, text=True,
+                             env=dict(os.environ, **(env or {})), check=True).stdout
+        return json.loads(out)["hookSpecificOutput"] if out.strip() else None
+
+    def test_large_whole_file_read_is_sent_back(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        big, small, image = folder / "log.txt", folder / "a.py", folder / "shot.png"
+        big.write_text("x" * 99 + "\n" * 1 + ("line\n" * 6000))
+        small.write_text("print(1)\n")
+        image.write_bytes(b"\0" * 50000)
+        verdict = self.run_guard({"file_path": str(big)})
+        self.assertEqual(verdict["permissionDecision"], "deny")
+        self.assertIn("offset and limit", verdict["permissionDecisionReason"])
+        for allowed in ({"file_path": str(big), "limit": 50}, {"file_path": str(big), "offset": 10},
+                        {"file_path": str(small)}, {"file_path": str(image)}, {"file_path": str(folder / "missing")}):
+            self.assertIsNone(self.run_guard(allowed), allowed)
+        self.assertIsNone(self.run_guard({"file_path": str(big)}, {"PLAYBOOK_DISABLED_HOOKS": "read"}))
+        self.assertEqual(self.run_guard({"file_path": str(big), "limit": None})["permissionDecision"], "deny")
+        for allowed in ({"file_path": str(big), "pages": "1"}, {"file_path": str(folder)}, {"file_path": str(folder / "x.IPYNB")}):
+            self.assertIsNone(self.run_guard(allowed), allowed)
+        for value in ("all", "nudge,read"):
+            self.assertIsNone(self.run_guard({"file_path": str(big)}, {"PLAYBOOK_DISABLED_HOOKS": value}))
+        broken = subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / "playbook_read_guard.py")],
+                                input="not json", capture_output=True, text=True)
+        self.assertEqual((broken.returncode, broken.stdout), (0, ""))
+
+
+class OutputReplay(unittest.TestCase):
+    def test_estimate(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import output_replay
+        log = [json.dumps({"message": {"content": [
+            {"type": "tool_use", "id": "1", "name": "Read", "input": {"file_path": "a"}},
+            {"type": "tool_use", "id": "2", "name": "Read", "input": {"file_path": "b", "limit": 9}},
+            {"type": "tool_use", "id": "3", "name": "WebFetch", "input": {}},
+            {"type": "tool_use", "id": "4", "name": "mcp__x__y", "input": {}},
+            {"type": "tool_use", "id": "5", "name": "Read", "input": {"file_path": "c", "limit": None}},
+            {"type": "tool_use", "id": "6", "name": "Read", "input": {"file_path": "n.ipynb"}}]}}),
+            json.dumps({"message": {"content": [
+                {"type": "tool_result", "tool_use_id": "1", "content": "x" * 30000},
+                {"type": "tool_result", "tool_use_id": "2", "content": [{"type": "text", "text": "y" * 30000}]},
+                {"type": "tool_result", "tool_use_id": "3", "content": "z" * 5000},
+                {"type": "tool_result", "tool_use_id": "4", "content": "w" * 10},
+                {"type": "tool_result", "tool_use_id": "5", "content": "v" * 30000},
+                {"type": "tool_result", "tool_use_id": "6", "content": "u" * 30000}]}}), "not json"]
+        per, total, read_cut, web_cut = output_replay.estimate(output_replay.results(log))
+        self.assertEqual((per["Read"], per["WebFetch"], per["mcp"], total), (120000, 5000, 10, 125010))
+        self.assertEqual((read_cut, web_cut), (56000, 3500))
 
 
 class GuardCorpus(unittest.TestCase):

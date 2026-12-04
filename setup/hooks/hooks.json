@@ -1,20 +1,50 @@
 {
   "hooks": {
     "PreToolUse": [
-      {"matcher": "Bash", "hooks": [
-        {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_guard.py\""},
-        {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_trim_tests.py\""}
-      ]}
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_guard.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_trim_tests.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_read_guard.py\""
+          }
+        ]
+      }
     ],
     "PostToolUseFailure": [
-      {"matcher": "Bash", "hooks": [
-        {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_nudge.py\""}
-      ]}
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_nudge.py\""
+          }
+        ]
+      }
     ],
     "SessionStart": [
-      {"matcher": "compact", "hooks": [
-        {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_compact.py\""}
-      ]}
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_compact.py\""
+          }
+        ]
+      }
     ]
   }
 }

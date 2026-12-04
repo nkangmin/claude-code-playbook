@@ -47,7 +47,7 @@ Ready-made definitions: [templates/basic/.claude/agents](../../templates/basic/.
 | Return format | Status + 10 lines | Status + report file | Not specified | Not specified | Condensed findings, files by reference |
 | Escalation | One tier after 2 failed test runs | One tier at fix rounds 4-5 | None | None | None |
 | "Done" judged by | Tests; reviewer only for hard tasks | Two LLM reviews + tests | Not specified | TDD gates, hooks | LLM judge with rubric |
-| Size of the machinery | 2 rule lines, 3 agents, 3 skills | 19 KB skill + references | 199 / 161 agents | 72 agents, 328 skills | n/a |
+| Size of the machinery | 2 rule lines, 4 agents, 3 skills | 19 KB skill + references | 199 / 161 agents | 72 agents, 328 skills | n/a |
 | Measured quality vs tokens per model | Yes, eval set in repo | No (author's notes) | No (paid scorecards not read) | Claims without method | Internal eval, not public |
 
 **Setting models** ([sub-agents](https://code.claude.com/docs/en/sub-agents))

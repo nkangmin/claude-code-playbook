@@ -26,7 +26,7 @@ python3 install.py --check
 ```text
 /plugin install starter-kit --marketplace nkangmin/claude-code-starter-kit
 ```
-셸에서는 `claude plugin marketplace add nkangmin/claude-code-starter-kit` 뒤 `claude plugin install starter-kit@claude-code-starter-kit`. 가드, 테스트 출력 자르기, 넛지, compact 훅([setup/hooks/hooks.json](../../setup/hooks/hooks.json)), 검색자·구현자·리뷰어 에이전트(이름은 `starter-kit:searcher` 식), `/starter-kit:team`, `/starter-kit:handoff`, `/starter-kit:kit-init` 스킬을 더한다. `--plugin-dir setup`으로 띄운 headless 실행에서 에이전트 셋과 `team`이 보였다(`handoff`는 사용자 전용이라 모델에게 안 보인다). 플러그인의 `CLAUDE.md`는 컨텍스트로 불러지지 않으므로 규칙, deny 규칙, 상태 표시줄, 설정은 더하지 않는다. **플러그인과 `install.py` 중 하나만 쓴다.** 둘 다 쓰면 모든 훅이 두 번 돈다. 플러그인은 `python3`을 부르므로 Windows에서는 `install.py`를 쓴다. `claude plugin validate`로 검증했고, GitHub에서 실제로 설치해 보는 것은 공개 전에 시험하지 않았다.
+셸에서는 `claude plugin marketplace add nkangmin/claude-code-starter-kit` 뒤 `claude plugin install starter-kit@claude-code-starter-kit`. 가드, 테스트 출력 자르기, 넛지, compact 훅([setup/hooks/hooks.json](../../setup/hooks/hooks.json)), 읽기 가드 훅, 검색자·구현자·리뷰어·웹 읽기 에이전트(이름은 `starter-kit:searcher` 식), `/starter-kit:team`, `/starter-kit:handoff`, `/starter-kit:kit-init` 스킬을 더한다. `--plugin-dir setup`으로 띄운 headless 실행에서 에이전트 넷과 `team`이 보였다(`handoff`는 사용자 전용이라 모델에게 안 보인다). 플러그인의 `CLAUDE.md`는 컨텍스트로 불러지지 않으므로 규칙, deny 규칙, 상태 표시줄, 설정은 더하지 않는다. **플러그인과 `install.py` 중 하나만 쓴다.** 둘 다 쓰면 모든 훅이 두 번 돈다. 플러그인은 `python3`을 부르므로 Windows에서는 `install.py`를 쓴다. `claude plugin validate`로 검증했고, GitHub에서 실제로 설치해 보는 것은 공개 전에 시험하지 않았다.
 
 ## Windows
 - 같은 명령을 `python3` 대신 `py`로 실행한다.
@@ -49,6 +49,7 @@ python3 install.py --check
 | [playbook_guard.py](../../setup/hooks/playbook_guard.py) | 재귀 삭제, 강제 푸시, `reset --hard`, `clean -f`, `find -delete` / `-exec rm`, 커밋 안 한 변경 버리기(`checkout -- .`, `restore`), 원격 브랜치 삭제, `stash drop`/`clear`, `branch -D`, 내려받아 실행(셸이나 인자 없는 `python`/`perl`/`ruby`/`node`로), `dd of=/dev/...`, `mkfs`, `shred`, `shutil.rmtree`, `rsync --delete`, `sudo`, 셸로 `.env`, `.ssh`, `.aws`, `.gnupg`, `.netrc`, Docker·`gh` 인증 파일 읽기 전에 묻는다 | 지켜보지 않는 `claude -p`는 답할 수 없어 거부된다. 패턴은 피해 갈 수 있다. 따옴표 안 글자, heredoc 본문, `#` 주석은 무시하지만, heredoc 본문 밖에서 명령이 글자를 코드로 실행하거나(`bash`, `sh -c`, `eval`, `ssh`, `trap`, `xargs`, `-c` 등, 이름을 따옴표로 감싸도) 작은따옴표 밖에서 명령 치환(`$(`, 백틱)을 쓰면 원문 그대로 검사한다. 큰따옴표 안 `"$HOME/..."`은 실제 경로로 펼쳐지므로 검사한다. `/tmp/`, `/private/tmp/`, `/var/folders/`, `$TMPDIR/` 아래만 지우는 평범한 `rm -r`은 묻지 않는다 |
 | [playbook_trim_tests.py](../../setup/hooks/playbook_trim_tests.py) | 평범한 `pytest`, `npm test`, `go test`는 마지막 100줄만 돌려준다 | 앞부분은 보이지 않고, 전체 로그는 경로가 출력되는 임시 파일에 남는다 |
 | [playbook_nudge.py](../../setup/hooks/playbook_nudge.py) (`PostToolUseFailure`) | Bash가 연속 3번 실패하면 재시도를 멈추고 접근을 바꾸라고 알린다 | 연속 횟수는 세션 기록에서 읽는다. 아니면 조용하다 |
+| [playbook_read_guard.py](../../setup/hooks/playbook_read_guard.py) (`PreToolUse`, `Read`) | offset·limit 없이 20KB가 넘는 텍스트 파일 Read를 막고 검색 뒤 범위 읽기를 요구한다 | limit을 주면 일부러 통째로 읽을 수 있다. 이미지, PDF, 노트북은 통과. 측정은 [10](10-token-saving.md) |
 | [playbook_compact.py](../../setup/hooks/playbook_compact.py) (`SessionStart`, `compact`) | 압축 뒤 프로젝트 루트의 `PLAN.md`, `PROGRESS.md`, `SESSION_NOTES.md` 중 처음 것을 다시 넣는다(끝 8,000자) | 규칙은 다시 넣지 않는다. `CLAUDE.md`는 압축 뒤 이미 다시 읽힌다. 파일이 없으면 조용하다 |
 | [playbook_statusline.py](../../setup/hooks/playbook_statusline.py) | 컨텍스트와 5시간 한도 사용량 표시 | 터미널 CLI. v2.1.336부터 컨텍스트 퍼센트는 자동 압축 창 기준이라 100%가 압축 시점 |
 | `autoCompactWindow: 200000` | 대화가 1M까지 커지는 것을 막는다 | 오래된 세부가 요약된다 |
@@ -61,10 +62,10 @@ python3 install.py --check
 [playbook_stop.py](../../setup/hooks/playbook_stop.py)를 더한다. 턴에서 코드 파일(`.md`, `.json` 같은 메모 제외)을 고치고 마지막 수정 뒤 명령을 하나도 안 돌렸으면, 확인을 돌리거나 검증 안 한 것을 말하라고 한 번 묻는다. 두 번 연속 막지는 않는다(`stop_hook_active`). 드물게 걸리고(아래) 늦을 수 있는 기록으로 판단해서 기본값이 아니다.
 
 ## `--agents` (선택)
-[templates/basic](../../templates/basic)의 작업 크기별 팀을 `~/.claude`에 복사해 모든 프로젝트에서 쓰게 한다: `agents/searcher.md`(haiku), `agents/implementer.md`(sonnet), `agents/reviewer.md`(sonnet, 위험한 diff에는 opus), `/team`, `/handoff`, `/kit-init` 스킬. 훅처럼 매니페스트에 기록되고, `--check`가 수정을 보고하며 `--uninstall`이 지운다. 프로젝트에 같은 이름의 에이전트가 있으면 그쪽이 이긴다. [12](12-model-selection.md) 참고.
+[templates/basic](../../templates/basic)의 작업 크기별 팀을 `~/.claude`에 복사해 모든 프로젝트에서 쓰게 한다: `agents/searcher.md`(haiku), `agents/implementer.md`(sonnet), `agents/reviewer.md`(sonnet, 위험한 diff에는 opus), `agents/web-reader.md`(sonnet, 웹 페이지에서 답만 돌려줌), `/team`, `/handoff`, `/kit-init` 스킬. 훅처럼 매니페스트에 기록되고, `--check`가 수정을 보고하며 `--uninstall`이 지운다. 프로젝트에 같은 이름의 에이전트가 있으면 그쪽이 이긴다. [12](12-model-selection.md) 참고.
 
 ## 훅 끄기
-`PLAYBOOK_DISABLED_HOOKS`에 `guard`, `trim`, `nudge`, `compact`, `stop` 또는 `all`을 넣는다. 예: `settings.json`의 `env`나 셸에서 `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. 훅은 설치된 채로 아무것도 하지 않고 끝난다.
+`PLAYBOOK_DISABLED_HOOKS`에 `guard`, `read`, `trim`, `nudge`, `compact`, `stop` 또는 `all`을 넣는다. 예: `settings.json`의 `env`나 셸에서 `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. 훅은 설치된 채로 아무것도 하지 않고 끝난다.
 
 ## 일부러 넣지 않은 것
 - **샌드박스**(`sandbox.enabled`): Bash에 가장 강한 보호지만, 보통 도구를 막을 수 있고 Linux에서는 추가 패키지가 필요해 기본으로 켜지 않는다. [sandboxing 문서](https://code.claude.com/docs/en/sandboxing)와 [04](04-permissions-sandbox.md) 참고.
