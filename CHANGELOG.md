@@ -2,6 +2,9 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.6.1 (2026-12-05)
+- **`/toolkit` covers account (claude.ai) skills:** they are a separate list from `~/.claude/skills`. It lists them with the app's skill tool, shows the add card for ones the task needs, and names the enabled ones the task does not use for the user to switch off in the app's settings (no tool switches them). Both lists are saved in the profile, and the report says which list each change is in.
+
 ## 1.6.0 (2026-12-05)
 - **`/toolkit` now acts, not only records:** a rule line runs it when a new kind of task starts; it always searches with `npx skills find`, and `pick.py` marks results it may install without asking when `consent.install` is `trusted` (owner in `trusted_owners` or installs >= `min_installs`, default 10000; the audit stays on). It switches task connectors on and others off, suggests registry connectors that are not added yet, and for ML tasks picks Hugging Face models, datasets and Spaces into the profile. If nothing changes it says why for each kind.
 - Tested: `tests/test_toolkit_pick.py` (parsing, trusted and ask policies, plugin copy equal). On one machine it installed python-testing-patterns, git-workflow-and-versioning and doc-coauthoring for repo maintenance.
