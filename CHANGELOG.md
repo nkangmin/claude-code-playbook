@@ -2,6 +2,10 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.6.2 (2026-12-05)
+- **Fix:** `/toolkit` ran `pick.py` from `~/.claude/skills/toolkit`, which does not exist for plugin or project installs; it now uses `${CLAUDE_SKILL_DIR}`.
+- **Docs:** 08 describes the per-task run, trusted installs, Hugging Face and account skills.
+
 ## 1.6.1 (2026-12-05)
 - **`/toolkit` covers account (claude.ai) skills:** they are a separate list from `~/.claude/skills`. It lists them with the app's skill tool, shows the add card for ones the task needs, and names the enabled ones the task does not use for the user to switch off in the app's settings (no tool switches them). Both lists are saved in the profile, and the report says which list each change is in.
 

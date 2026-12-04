@@ -1,6 +1,6 @@
 {
   "name": "starter-kit",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Guard for risky Bash commands, a guard against whole-file reads of large files, trimmed test output, a failure nudge, plan-file re-injection after compaction, a context-size note in long sessions, plus searcher/implementer/reviewer/web-reader agents and /team, /handoff and /kit-init, /hf-models and /toolkit skills.",
   "author": {
     "name": "nkangmin"
