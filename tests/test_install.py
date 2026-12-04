@@ -27,7 +27,7 @@ def read(path):
 
 
 def hook(name, command):
-    out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / name)], capture_output=True, text=True,
+    out = subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / name)], capture_output=True, text=True,
                          encoding="utf-8",
                          input=json.dumps({"tool_input": {"command": command, "timeout": 5}}, ensure_ascii=False), check=True).stdout
     return json.loads(out)["hookSpecificOutput"] if out.strip() else None
@@ -146,10 +146,12 @@ class Hooks(unittest.TestCase):
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
     def test_guard_asks_before_shell_reads_of_secrets(self):
-        for command in ["cat .env", "head -3 .env.local", "source ./.env", "ls ~/.ssh", "cat $HOME/.aws/credentials"]:
+        for command in ["cat .env", "head -3 .env.local", "source ./.env", "ls ~/.ssh", "cat $HOME/.aws/credentials",
+                        'cat "$HOME/.ssh/id_rsa"', 'cp "${HOME}/.aws/config" .']:
             self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
         for command in ["cp .env.example .env.example.bak", "python3 -m venv .venv", "cat .envrc", "ls app.env.d",
-                        "grep -n '.env' docs/a.md"]:
+                        "grep -n '.env' docs/a.md",
+                        'echo "see ~/.aws/config"']:
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
     def test_guard_powershell_and_korean_text(self):
@@ -172,7 +174,7 @@ class Hooks(unittest.TestCase):
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
     def test_trim_skips_powershell(self):
-        out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / "playbook_trim_tests.py")],
+        out = subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / "playbook_trim_tests.py")],
                              input=b'{"tool_name":"PowerShell","tool_input":{"command":"pytest"}}',
                              capture_output=True, check=True).stdout
         self.assertEqual(out, b"")
@@ -192,7 +194,7 @@ class Hooks(unittest.TestCase):
         return str(path)
 
     def call(self, name, data, env=None):
-        out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / name)], input=json.dumps(data),
+        out = subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / name)], input=json.dumps(data),
                              capture_output=True, text=True, check=True, env=env).stdout
         return out
 
@@ -232,7 +234,7 @@ class Hooks(unittest.TestCase):
         self.assertLess(len(out), 10000)
 
     def test_eval_mine_and_scores(self):
-        sys.path.insert(0, str(ROOT / "global"))
+        sys.path.insert(0, str(ROOT / "tools"))
         import eval_mine
         import eval_run
         say = [{"type": "user", "message": {"content": t}} for t in ("fix the bug", "아니 다시 해", "thanks")]
@@ -243,7 +245,7 @@ class Hooks(unittest.TestCase):
 
 class PublishScan(unittest.TestCase):
     def test_local_path_rule_skips_placeholder_names(self):
-        sys.path.insert(0, str(ROOT / "templates" / "project" / "scripts"))
+        sys.path.insert(0, str(ROOT / "templates" / "agent-pipeline" / "scripts"))
         import publish as scanner
         home = "/" + "Users/"
         for text in [home + "alice/x", "/home/" + "bob", home + "mead/x"]:

@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parent / "global"
+SOURCE = Path(__file__).resolve().parent / "setup"
 BEGIN, END = "<!-- playbook:begin -->", "<!-- playbook:end -->"
 MANIFEST = "playbook-manifest.json"
 HOOKS = ["playbook_guard.py", "playbook_trim_tests.py", "playbook_statusline.py",

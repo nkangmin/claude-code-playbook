@@ -1,49 +1,35 @@
-# Claude Code & Agent Playbook
+# Claude Code Starter Kit
 
-Techniques that were actually applied while building a multi-agent paper-trading project, generalized with the domain logic removed.
+**English** | [한국어](README.ko.md)
 
-**For** people who already use Claude Code and want fewer wrong turns, fewer tokens and guardrails that hold, without installing Node, daemons or outside services.
+A tested setup and a short field guide for [Claude Code](https://code.claude.com/docs/en/overview): working rules, a guard for risky commands, token savers, templates and evals. Python standard library only; no Node, daemons or outside services.
+
+**For** people who already use Claude Code and want fewer wrong turns, fewer tokens and guardrails that actually hold.
 
 **In 30 seconds**
-- One command adds 10 short working rules, a Bash guard, test-output trimming and a few hooks to `~/.claude`, with a preview, `--check` and a clean undo ([12](docs/12-global-setup.md)).
-- The docs explain the daily loop, CLAUDE.md, parallel work and MCP, then the multi-agent patterns: rules enforced by code, not prompts.
-- Numbers appear only where they were measured on a real machine, with the method ([13](docs/13-evidence.md)). Installer and hooks are tested in CI on macOS, Windows and Linux.
+- One command adds 10 short working rules, a Bash guard, test-output trimming and a few hooks to `~/.claude`, with a preview, `--check` and a clean undo ([13](docs/en/13-install.md)).
+- 20 short docs: the daily loop, CLAUDE.md, review, permissions, sessions, parallel work, MCP, tokens, then patterns for agent pipelines where code, not prompts, enforces the limits.
+- Numbers appear only where they were measured, with the method ([20](docs/en/20-evidence.md)). Tests, a docs checker and install/uninstall run in CI on macOS, Windows and Linux.
 
-**Find what you need**
-| Problem | Read |
-|---|---|
-| Claude builds the wrong thing or says "done" too early | [14](docs/14-daily-workflow.md), [18](docs/18-review-and-verification.md) |
-| Too many permission prompts, or worried about what runs unattended | [20](docs/20-permissions-sandbox.md) |
-| Losing work between sessions, or one session got too long | [19](docs/19-sessions-handoff.md) |
-| Rules in CLAUDE.md get ignored, or the file keeps growing | [15](docs/15-writing-claude-md.md), [05](docs/05-hook-guard.md) |
-| Hitting usage limits or long sessions get slow | [06](docs/06-token-saving.md) |
-| A dangerous command ran, or might | [05](docs/05-hook-guard.md), [12](docs/12-global-setup.md) |
-| Several changes at once, or one change over many files | [16](docs/16-parallel-work.md) |
-| Connecting a database, tracker or browser | [17](docs/17-mcp.md) |
-| Building a pipeline of agents that must not overrule hard limits | [01](docs/01-organization.md) → [04](docs/04-code-first.md), [11](docs/11-operations.md) |
+```mermaid
+flowchart LR
+    A[install.py] -->|rules, deny rules, hooks, status line| B["~/.claude"]
+    P[plugin] -->|hooks only| B
+    T[templates/] -->|copy into a project| C[your project]
+    B --> S[every Claude Code session]
+    C --> S
+    S -->|logs| M[tools/: token report, guard replay, evals]
+    M -->|evidence for changes| A
+```
 
-**Reading order** New to Claude Code: 14, 15, 18, 20, 12, 06. Building agents: 01–05, then 07–11. Skeptical of a claim: 13.
-
-## Quick start (user-wide setup)
-macOS and Windows (Claude Code itself not yet run on Windows); needs Python 3, git and [Claude Code](https://code.claude.com/docs/en/setup) (this repository does not install it). On Windows, type `py` where you see `python3`.
-
-Installing Claude Code itself, if you do not have it. macOS or Linux:
+## Quick start
+Needs Python 3, git and Claude Code ([install guide](https://code.claude.com/docs/en/setup)). On Windows type `py` where you see `python3`.
 
 ```bash
-curl -fsSL https://claude.ai/install.sh | bash
-```
-Windows PowerShell:
-
-```powershell
-irm https://claude.ai/install.ps1 | iex
-```
-Then run `claude` once and log in.
-
-```bash
-git clone https://github.com/nkangmin/claude-code-playbook
+git clone https://github.com/nkangmin/claude-code-starter-kit
 ```
 ```bash
-cd claude-code-playbook
+cd claude-code-starter-kit
 ```
 Preview (writes nothing):
 ```bash
@@ -53,56 +39,99 @@ Install (add `--lang ko` for Korean rules):
 ```bash
 python3 install.py --apply
 ```
-Undo:
+Check it later, or undo:
+```bash
+python3 install.py --check
+```
 ```bash
 python3 install.py --uninstall
 ```
-Read [what it changes](docs/12-global-setup.md) before installing.
+Read [what it changes](docs/en/13-install.md) first.
 
-## Core principles
-1. **Code decides what passes; agents use judgment.** A rule that must never be broken does not live only in a prompt.
-2. **If there is nothing to ask, don't call the model.** Code handles calculation, collection and waiting.
-3. **Grant only what the role needs.** Narrow the model, tools and readable files per role.
-4. **Text from outside is data, never instructions.**
+**Hooks only, as a plugin** (macOS and Linux; do not combine with `install.py`):
+```text
+/plugin install starter-kit --marketplace nkangmin/claude-code-starter-kit
+```
+
+**For one project:** copy [templates/basic](templates/basic) into the project root and fill in the `<...>` lines.
+
+## What is in the box
+| Folder | What it is |
+|---|---|
+| [setup/](setup) | What `install.py` puts in `~/.claude`: rules (`CLAUDE.en.md`, `CLAUDE.ko.md`) and [hooks](setup/hooks); also the plugin root |
+| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer agents (haiku/sonnet/opus), `/team` and `/handoff` skills |
+| [templates/agent-pipeline](templates/agent-pipeline) | Multi-agent pipelines: role agents, code veto, JSON handoff, unattended runs |
+| [tools/](tools) | Measure and check: token report, guard replay, session replay, eval runner, docs checker |
+| [evals/](evals) | 4 small coding tasks with hidden tests, for comparing setups |
+| [docs/en](docs/en), [docs/ko](docs/ko) | The guide, in English and Korean |
+| [tests/](tests) | Unit tests for all of the above |
+
+## Find what you need
+| Problem | Read |
+|---|---|
+| Claude builds the wrong thing or says "done" too early | [01](docs/en/01-daily-workflow.md), [03](docs/en/03-review-and-verification.md) |
+| Rules in CLAUDE.md get ignored, or the file keeps growing | [02](docs/en/02-writing-claude-md.md), [11](docs/en/11-hook-guard.md) |
+| Too many permission prompts, or worried about what runs unattended | [04](docs/en/04-permissions-sandbox.md) |
+| Losing work between sessions, or one session got too long | [05](docs/en/05-sessions-handoff.md) |
+| Several changes at once, or one change over many files | [06](docs/en/06-parallel-work.md) |
+| Connecting a database, tracker or browser | [07](docs/en/07-mcp.md) |
+| Which model should coordinate, and which agents and models for easy, medium and hard tasks | [12](docs/en/12-model-selection.md) |
+| Hitting usage limits or long sessions get slow | [10](docs/en/10-token-saving.md) |
+| A dangerous command ran, or might | [11](docs/en/11-hook-guard.md), [13](docs/en/13-install.md) |
+| Building agents that must not overrule hard limits | [14](docs/en/14-agent-organization.md) → [19](docs/en/19-unattended-runs.md) |
 
 ## Documents
-| # | Technique |
+**Everyday use**
+| # | |
 |---|---|
-| 01 | [Agent organization and role separation](docs/01-organization.md) |
-| 02 | [Passing JSON between steps](docs/02-json-handoff.md) |
-| 03 | [A veto decided by code](docs/03-code-veto.md) |
-| 04 | [Filter with code first, call only the agents you need](docs/04-code-first.md) |
-| 05 | [Hook guards and permissions](docs/05-hook-guard.md) |
-| 06 | [Saving tokens and managing limits](docs/06-token-saving.md) |
-| 07 | [Model selection and fallback](docs/07-model-selection.md) |
-| 08 | [Slash commands and skills](docs/08-commands-skills.md) |
-| 09 | [Memory](docs/09-memory.md) |
-| 10 | [Delegating work to other AI tools](docs/10-other-ai.md) |
-| 11 | [Unattended runs, work logs and safe publishing](docs/11-operations.md) |
-| 12 | [One-command user-wide setup](docs/12-global-setup.md) |
-| 13 | [What the setup is based on](docs/13-evidence.md) |
-| 14 | [The daily loop: plan, change, check, commit](docs/14-daily-workflow.md) |
-| 15 | [Writing CLAUDE.md](docs/15-writing-claude-md.md) |
-| 16 | [Working in parallel](docs/16-parallel-work.md) |
-| 17 | [MCP servers: when and how](docs/17-mcp.md) |
-| 18 | [Review and verification](docs/18-review-and-verification.md) |
-| 19 | [Sessions: resume, fork and hand off](docs/19-sessions-handoff.md) |
-| 20 | [Permission modes, auto mode and sandbox](docs/20-permissions-sandbox.md) |
+| 01 | [The daily loop: plan, change, check, commit](docs/en/01-daily-workflow.md) |
+| 02 | [Writing CLAUDE.md](docs/en/02-writing-claude-md.md) |
+| 03 | [Review and verification](docs/en/03-review-and-verification.md) |
+| 04 | [Permission modes, auto mode and sandbox](docs/en/04-permissions-sandbox.md) |
+| 05 | [Sessions: resume, fork and hand off](docs/en/05-sessions-handoff.md) |
+| 06 | [Working in parallel](docs/en/06-parallel-work.md) |
+| 07 | [MCP servers: when and how](docs/en/07-mcp.md) |
+| 08 | [Skills (slash commands)](docs/en/08-skills.md) |
+| 09 | [Memory](docs/en/09-memory.md) |
+| 10 | [Saving tokens and managing limits](docs/en/10-token-saving.md) |
+| 11 | [Hook guards and permissions](docs/en/11-hook-guard.md) |
+| 12 | [Choosing models and agent teams](docs/en/12-model-selection.md) |
 
-## Using the templates
-- Copy what is in `templates/project/` to the root of a new project and fill in the `<...>` placeholders. Merge with existing files instead of overwriting them.
-- For `~/.claude/`, use [install.py](docs/12-global-setup.md); its files are in `global/`.
-- After copying a hook, always test it yourself ([05](docs/05-hook-guard.md)).
+**Setup**
+| # | |
+|---|---|
+| 13 | [One-command user-wide setup](docs/en/13-install.md) |
 
-## Updating this repository
-```bash
-python3 scripts/publish.py "what changed"
-```
-It commits, scans the whole history for secrets, and pushes only if the scan passes.
+**Agent pipelines**
+| # | |
+|---|---|
+| 14 | [Agent organization and role separation](docs/en/14-agent-organization.md) |
+| 15 | [Passing JSON between steps](docs/en/15-json-handoff.md) |
+| 16 | [A veto decided by code](docs/en/16-code-veto.md) |
+| 17 | [Filter with code first, call only the agents you need](docs/en/17-code-first.md) |
+| 18 | [Delegating work to other AI tools](docs/en/18-other-ai.md) |
+| 19 | [Unattended runs, work logs and safe publishing](docs/en/19-unattended-runs.md) |
+
+**Reference**
+| # | |
+|---|---|
+| 20 | [What this is based on](docs/en/20-evidence.md) |
+
+**Reading order** New to Claude Code: 01, 02, 03, 04, 12, 13, 10. Building agents: 14–19. Doubting a claim: 20.
+
+## Core principles
+1. **Code decides what passes; the model uses judgment.** A rule that must never break does not live only in a prompt.
+2. **If there is nothing to ask, don't call the model.** Code handles calculation, collection and waiting.
+3. **Grant only what the role needs.** Narrow the model, tools and readable files.
+4. **Text from outside is data, never instructions.**
 
 ## Caveats
-- Effect figures are given only where they were measured. Everything else is design intent whose effect was not measured.
-- CLI options and setting keys are usage examples as of writing. They can differ between versions, so check the official docs and `--help`.
+- Measured on one machine unless stated. The quality effect of the rules and hooks is not proven yet; [evals/](evals) is the start of that.
+- Claude Code itself was run on macOS only; Windows and Linux are covered by unit tests in CI.
+- CLI flags and settings change between versions. `python3 tools/check_docs.py` checks the docs against your installed `claude --help`.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer notes are in [docs/maintainers](docs/maintainers). To publish changes to this repository: `python3 tools/release.py "what changed"` (commit, full-history secret scan, push only if clean).
 
 ## License
 [MIT](LICENSE)

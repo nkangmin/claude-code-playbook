@@ -1,0 +1,138 @@
+# Claude Code Starter Kit
+
+[English](README.md) | **한국어**
+
+[Claude Code](https://code.claude.com/docs/en/overview)를 위한 검증된 설정과 짧은 실전 가이드. 작업 규칙, 위험한 명령 가드, 토큰 절약, 템플릿, 평가 세트. Python 표준 라이브러리만 쓰고 Node, 데몬, 외부 서비스가 필요 없다.
+
+**대상** 이미 Claude Code를 쓰고 있고, 헛걸음과 토큰을 줄이고 실제로 지켜지는 안전장치를 원하는 사람.
+
+**30초 요약**
+- 명령 하나로 `~/.claude`에 짧은 작업 규칙 10줄, Bash 가드, 테스트 출력 자르기, 몇 가지 훅을 더한다. 미리보기, `--check`, 깔끔한 되돌리기가 있다([13](docs/ko/13-install.md)).
+- 짧은 문서 20개: 하루 작업 흐름, CLAUDE.md, 리뷰, 권한, 세션, 병렬 작업, MCP, 모델과 에이전트 구성, 토큰, 그리고 프롬프트가 아닌 코드가 한도를 강제하는 에이전트 파이프라인 패턴.
+- 숫자는 측정한 곳에만, 방법과 함께 적는다([20](docs/ko/20-evidence.md)). 테스트, 문서 검사, 설치·제거가 macOS, Windows, Linux CI에서 돈다.
+
+```mermaid
+flowchart LR
+    A[install.py] -->|규칙, deny 규칙, 훅, 상태 표시줄| B["~/.claude"]
+    P[플러그인] -->|훅만| B
+    T[templates/] -->|프로젝트에 복사| C[내 프로젝트]
+    B --> S[모든 Claude Code 세션]
+    C --> S
+    S -->|기록| M[tools/: 토큰 보고, 가드 재생, 평가]
+    M -->|변경의 근거| A
+```
+
+## 빠른 시작
+Python 3, git, Claude Code([설치 안내](https://code.claude.com/docs/en/setup))가 필요하다. Windows에서는 `python3` 대신 `py`를 입력한다.
+
+```bash
+git clone https://github.com/nkangmin/claude-code-starter-kit
+```
+```bash
+cd claude-code-starter-kit
+```
+미리보기(아무것도 쓰지 않음):
+```bash
+python3 install.py
+```
+한국어 규칙으로 설치:
+```bash
+python3 install.py --apply --lang ko
+```
+나중에 확인하거나 되돌리기:
+```bash
+python3 install.py --check
+```
+```bash
+python3 install.py --uninstall
+```
+설치 전에 [무엇이 바뀌는지](docs/ko/13-install.md) 읽는다.
+
+**훅만, 플러그인으로** (macOS와 Linux. `install.py`와 같이 쓰지 않는다):
+```text
+/plugin install starter-kit --marketplace nkangmin/claude-code-starter-kit
+```
+
+**프로젝트 하나에만:** [templates/basic](templates/basic)을 프로젝트 루트에 복사하고 `<...>` 줄을 채운다.
+
+## 들어 있는 것
+| 폴더 | 내용 |
+|---|---|
+| [setup/](setup) | `install.py`가 `~/.claude`에 넣는 것: 규칙(`CLAUDE.en.md`, `CLAUDE.ko.md`)과 [훅](setup/hooks). 플러그인 루트이기도 하다 |
+| [templates/basic](templates/basic) | 아무 프로젝트: 짧은 `CLAUDE.md`, 안전한 `settings.json`, 검색자·구현자·리뷰어 에이전트(haiku/sonnet/opus), `/team`과 `/handoff` 스킬 |
+| [templates/agent-pipeline](templates/agent-pipeline) | 멀티에이전트 파이프라인: 역할 에이전트, 코드 거부권, JSON 인계, 무인 실행 |
+| [tools/](tools) | 측정과 확인: 토큰 보고, 가드 재생, 세션 재생, 평가 실행기, 문서 검사 |
+| [evals/](evals) | 설정 비교용, 숨긴 테스트가 있는 작은 코딩 과제 4개 |
+| [docs/ko](docs/ko), [docs/en](docs/en) | 가이드, 한국어와 영어 |
+| [tests/](tests) | 위 전부의 단위 테스트 |
+
+## 이럴 때 이 문서
+| 문제 | 읽을 것 |
+|---|---|
+| 엉뚱한 것을 만들거나 너무 일찍 "완료"라고 한다 | [01](docs/ko/01-daily-workflow.md), [03](docs/ko/03-review-and-verification.md) |
+| CLAUDE.md 규칙이 무시되거나 파일이 계속 커진다 | [02](docs/ko/02-writing-claude-md.md), [11](docs/ko/11-hook-guard.md) |
+| 권한 확인창이 너무 많거나, 무인 실행이 걱정된다 | [04](docs/ko/04-permissions-sandbox.md) |
+| 세션 사이에 작업을 잃거나, 세션이 너무 길어졌다 | [05](docs/ko/05-sessions-handoff.md) |
+| 여러 변경을 한 번에, 또는 많은 파일에 같은 변경 | [06](docs/ko/06-parallel-work.md) |
+| 데이터베이스, 트래커, 브라우저 연결 | [07](docs/ko/07-mcp.md) |
+| 조율자는 어떤 모델, 쉬운·중간·어려운 일에는 어떤 에이전트와 모델 | [12](docs/ko/12-model-selection.md) |
+| 사용량 한도에 닿거나 긴 세션이 느려진다 | [10](docs/ko/10-token-saving.md) |
+| 위험한 명령이 실행됐거나 될 수 있다 | [11](docs/ko/11-hook-guard.md), [13](docs/ko/13-install.md) |
+| 한도를 뒤집지 못하는 에이전트 만들기 | [14](docs/ko/14-agent-organization.md) → [19](docs/ko/19-unattended-runs.md) |
+
+## 문서
+**일상 사용**
+| # | |
+|---|---|
+| 01 | [하루 작업 흐름: 계획, 변경, 확인, 커밋](docs/ko/01-daily-workflow.md) |
+| 02 | [CLAUDE.md 쓰기](docs/ko/02-writing-claude-md.md) |
+| 03 | [리뷰와 검증](docs/ko/03-review-and-verification.md) |
+| 04 | [권한 모드, auto 모드, 샌드박스](docs/ko/04-permissions-sandbox.md) |
+| 05 | [세션: 이어가기, 갈라치기, 인계](docs/ko/05-sessions-handoff.md) |
+| 06 | [병렬로 일하기](docs/ko/06-parallel-work.md) |
+| 07 | [MCP 서버: 언제, 어떻게](docs/ko/07-mcp.md) |
+| 08 | [스킬 (슬래시 명령)](docs/ko/08-skills.md) |
+| 09 | [메모리](docs/ko/09-memory.md) |
+| 10 | [토큰 절약과 사용량 한도 관리](docs/ko/10-token-saving.md) |
+| 11 | [훅 가드와 권한](docs/ko/11-hook-guard.md) |
+| 12 | [모델과 에이전트 팀 고르기](docs/ko/12-model-selection.md) |
+
+**설치**
+| # | |
+|---|---|
+| 13 | [명령 하나로 사용자 전체 설정](docs/ko/13-install.md) |
+
+**에이전트 파이프라인**
+| # | |
+|---|---|
+| 14 | [에이전트 조직과 역할 분리](docs/ko/14-agent-organization.md) |
+| 15 | [단계 사이에 JSON 넘기기](docs/ko/15-json-handoff.md) |
+| 16 | [코드가 정하는 거부권](docs/ko/16-code-veto.md) |
+| 17 | [코드로 먼저 거르고, 필요한 에이전트만 부르기](docs/ko/17-code-first.md) |
+| 18 | [다른 AI 도구에 일 맡기기](docs/ko/18-other-ai.md) |
+| 19 | [무인 실행, 작업 기록, 안전한 공개](docs/ko/19-unattended-runs.md) |
+
+**참고**
+| # | |
+|---|---|
+| 20 | [이 설정의 근거](docs/ko/20-evidence.md) |
+
+**읽는 순서** Claude Code가 처음이면 01, 02, 03, 04, 12, 13, 10. 에이전트를 만들면 14~19. 주장이 의심되면 20.
+
+## 핵심 원칙
+1. **통과 여부는 코드가, 판단은 모델이.** 절대 깨지면 안 되는 규칙은 프롬프트에만 두지 않는다.
+2. **물을 것이 없으면 모델을 부르지 않는다.** 계산, 수집, 기다리기는 코드가 한다.
+3. **역할에 필요한 것만 준다.** 모델, 도구, 읽을 수 있는 파일을 좁힌다.
+4. **외부 글은 자료이지 지시가 아니다.**
+
+## 주의
+- 따로 적지 않으면 기기 한 대에서 측정했다. 규칙과 훅이 품질을 높인다는 것은 아직 증명되지 않았고, [evals/](evals)가 그 시작이다.
+- Claude Code 자체는 macOS에서만 돌려 봤다. Windows와 Linux는 CI의 단위 테스트로 덮는다.
+- CLI 옵션과 설정은 버전마다 바뀐다. `python3 tools/check_docs.py`가 문서를 설치된 `claude --help`와 대조한다.
+- 영어판과 한국어판이 다르면 영어판이 기준이다.
+
+## 기여
+[CONTRIBUTING.md](CONTRIBUTING.md)를 본다. 관리 노트는 [docs/maintainers](docs/maintainers)에 있다. 이 저장소에 변경을 공개할 때: `python3 tools/release.py "무엇을 바꿨는지"`(커밋, 기록 전체 비밀 검사, 깨끗할 때만 푸시).
+
+## 라이선스
+[MIT](LICENSE)
