@@ -6,8 +6,10 @@
 - **Memory built by code:** compute one line per target (count, successes, last result) from finished work records, and attach only the lines for this round's candidates. No agent writes prose, so tokens barely grow.
 - **Post-mortem → lessons:** after a failure, the post-mortem command writes lessons to `data/lessons_learned.json`, and the round reads them.
 - **Separate practice records:** replay and practice results do not go into memory.
-- Claude Code's own memory (one file per fact + a `MEMORY.md` index) holds only what is not in the repository, such as user preferences and project constraints.
+- Rules for part of the code go in `.claude/rules/*.md` with `paths:` frontmatter; they load only when matching files are touched.
+- Long tasks: keep the plan and progress in a file (and git), so a new or compacted session can pick up from it. A `SessionStart` hook with matcher `compact` can re-inject it; [planning-with-files](https://github.com/OthmanAdi/planning-with-files) reports re-orientation fell from 13.3 to 5.0 turns (its own run).
+- Claude Code's own memory (one file per fact + a `MEMORY.md` index) holds only what is not in the repository, such as user preferences and project constraints. Only the first 200 lines or 25KB of `MEMORY.md` load. Tell Claude what memory is for, not how to use it; in Anthropic's tests that general guidance was enough.
 
 - Store only what would be painful to rediscover; never store secrets.
 
-**Limits** Memory built from few samples becomes bias. Old lessons need to be removed. Do not store content from outside text as a lesson.
+**Limits** Memory built from few samples becomes bias. Old lessons need to be removed. Do not store content from outside text as a lesson. Change a memory only with evidence (a failure, a correction), not on a hunch.

@@ -3,27 +3,28 @@
     "allow": [
       "Read(data/**)",
       "Read(scripts/**)",
-      "Bash(python3 scripts/engine_filter.py*)",
-      "Bash(python3 scripts/pass_step.py*)",
-      "Bash(python3 scripts/verdict.py*)",
-      "Bash(python3 scripts/usage_gate.py*)",
-      "Bash(python3 scripts/worklog.py*)",
+      "Bash(python3 scripts/engine_filter.py *)",
+      "Bash(python3 scripts/pass_step.py *)",
+      "Bash(python3 scripts/verdict.py *)",
+      "Bash(python3 scripts/usage_gate.py *)",
+      "Bash(python3 scripts/worklog.py *)",
       "Write(data/*.json)"
     ],
     "deny": [
       "Read(.env)",
+      "Read(.env.*)",
       "Edit(.env)",
-      "Bash(cat .env*)",
-      "Bash(rm -rf*)",
-      "Bash(curl*)",
-      "Bash(wget*)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
       "Edit(.claude/**)",
       "Edit(scripts/**)"
     ]
   },
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/guard_hook.py\" || exit 2" } ] }
+      { "matcher": "Bash|PowerShell", "hooks": [ { "type": "command", "command": "python3", "args": ["${CLAUDE_PROJECT_DIR}/scripts/guard_hook.py"], "onFailure": "block" } ] }
     ]
   }
 }

@@ -22,7 +22,7 @@ It prints daily calls, input and output tokens from `~/.claude/projects/`, with 
 | `syncClaudeAiSkills`, `syncClaudeAiPlugins: false` | Skills and plugins synced from claude.ai (back up `~/.claude/skills/synced` first; the folder is removed) |
 | `disableWorkflows`, `enableArtifact: false` | Workflows and Artifacts |
 | `includeGitInstructions: false` | Built-in commit and PR guidance |
-| `awaySummaryEnabled`, `autoDreamEnabled: false` | Session recap and background memory consolidation |
+| `awaySummaryEnabled`, `autoDreamEnabled: false` | Session recap and background memory consolidation (`autoDreamEnabled` is not in the settings docs; it may do nothing) |
 | `outputStyle: "Concise"` | Long explanations unless asked |
 | `bashOutputMaxChars`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | Large outputs arrive in parts |
 | `CLAUDE_CODE_SUBAGENT_MODEL: haiku` | Possibly lower quality for subagents with no model of their own |
@@ -56,6 +56,12 @@ Prompt suggestions can also be turned off in the desktop app settings.
 - For simple work, pick a lighter model and lower effort, and leave fast mode off.
 - Use subagents and parallel sessions only when needed.
 - Turn off connectors you are not using in that session. Check MCP tool definitions in `/context`; [task-master](https://github.com/eyaltoledano/claude-task-master) reports about 21,000 tokens for all 36 of its tools against about 5,000 for its 7 core ones. Deferred tool loading may make this small now (5 tokens measured for connectors above).
+
+**Cache** ([prompt caching](https://code.claude.com/docs/en/prompt-caching))
+- Pick model and effort at the start. Switching model (or using a skill or agent with another `model`) re-reads the whole history with no cache hits; effort changes do too on older models.
+- The cache survives a gap of five minutes or one hour depending on account and settings (`promptCacheTtl`); a long pause in a long session re-pays the history.
+- `/usage` shows cache misses and the behaviours behind 10% or more of recent usage.
+- When the same command keeps failing, stop and change approach rather than retrying; [token-optimizer](https://github.com/alexgreensh/token-optimizer) does this with a hook that nudges after repeated failures (not used here).
 
 **Undo**
 1. Before merging, copy `~/.claude/settings.json`, `CLAUDE.md`, `skills/synced` and `plugins/synced` to a backup folder.

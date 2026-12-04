@@ -10,6 +10,7 @@
 ```
 - The definition file states "return only this" with the schema, and caps the reason field at 150 characters. One retry.
 - A script records it: size limit, agent ID check, JSON syntax check, then save ([pass_step.py](../templates/project/scripts/pass_step.py)).
+- For unattended `claude -p`, `--output-format json --json-schema '<schema>'` returns the answer in `structured_output`. It is missing when the model declines, so check it exists before use.
 - Pass large JSON through stdin (heredoc) instead of a command argument to avoid quoting problems.
 
 **Limits** "Follow the schema" is only an instruction. Important fields must be checked again in code.

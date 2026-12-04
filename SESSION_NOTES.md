@@ -47,3 +47,11 @@
 ## 남은 일
 - 다음 후보(측정 근거 먼저): 압축 후 규칙 재주입, `install.py --check`, `PLAYBOOK_DISABLED_HOOKS`.
 - 확인 안 함: Windows Git Bash에서 새 가드 동작, 새 규칙의 품질 효과.
+
+## 2026-12-04 3라운드: 공식 문서·엔지니어링 글·GitHub 2차
+- 읽은 것: code.claude.com 문서 34쪽(subagents, skills, hooks, permissions, headless, prompt-caching, statusline, memory 등), anthropic.com/research 글 23편, GitHub 저장소 약 10개. 출처는 docs/13.
+- 템플릿: settings.json 훅을 exec 형식 + `onFailure: "block"` + `Bash|PowerShell`로, allow 규칙 `x.py *`(공백), deny에 `Read(.env.*)`·`rm -fr`. `.claude/commands` → `.claude/skills/<name>/SKILL.md`(`disable-model-invocation: true`). run_headless.py에 `--max-turns 40 --permission-prompts none`(CLI 2.1.332에서 실제 실행 확인).
+- 가드: 셸로 `.env`·`~/.ssh`·`~/.aws` 읽기에 물음(cc-safety-net 아이디어). 한계: 큰따옴표 안 `"$HOME/.ssh"`는 못 잡음. 테스트 13개.
+- docs 01~09, 11~13: 서브에이전트 3단 중첩·frontmatter, structured_output, 별도 평가자, 훅 onFailure·deny 한계·허니토큰, 캐시 규칙, skills 이전, `.claude/rules` paths·MEMORY.md 200줄/25KB, 턴·예산 상한·`--bare`, statusline 퍼센트 기준(v2.1.336+ 압축 창 기준).
+- 적용 안 함(다음 후보): Stop 게이트(taskmaster), 실패 연속 넛지 훅, agnix(런타임 필요), 실제 실패 20~50개로 평가 세트(pass^k).
+- 확인 안 함: `autoDreamEnabled` 실효(설정 문서에 없음), 새 문서 항목들의 품질 효과, global/CLAUDE.*.md는 바꾸지 않음(규칙 수 유지).

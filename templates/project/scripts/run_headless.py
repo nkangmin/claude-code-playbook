@@ -17,6 +17,7 @@ DENY = ["Edit(.env)", "Edit(.claude/**)", "Edit(scripts/**)"]
 def command(prompt: str, model: str) -> list[str]:
     return [shutil.which("claude") or "claude", "-p", prompt, "--model", model, "--tools", "Read,Write,Bash,Agent",
             "--strict-mcp-config", "--allowedTools", "Edit(data/proposal.json)", "--disallowedTools", *DENY,
+            "--max-turns", "40", "--permission-prompts", "none",
             "--output-format", "stream-json", "--verbose"]
 
 

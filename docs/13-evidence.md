@@ -18,10 +18,22 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | [Memory](https://code.claude.com/docs/en/memory) | Short `CLAUDE.md` |
 | [Hooks](https://code.claude.com/docs/en/hooks) | Hook input and output format |
 | [Permissions](https://code.claude.com/docs/en/permissions) | Deny rule syntax and its gaps |
-| [Status line](https://code.claude.com/docs/en/statusline) | Context and limit fields |
+| [Status line](https://code.claude.com/docs/en/statusline) | Context and limit fields; `used_percentage` is of the auto-compact window since v2.1.336 |
 | [Costs](https://code.claude.com/docs/en/costs) | Test output filter, habits |
 | [Sandboxing](https://code.claude.com/docs/en/sandboxing) | Why it is mentioned but not enabled |
 | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Minimal, high-signal context (an essay, not an experiment) |
+| [Subagents](https://code.claude.com/docs/en/sub-agents) | Nesting up to three layers, frontmatter fields, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` ([01](01-organization.md), [07](07-model-selection.md)) |
+| [Skills](https://code.claude.com/docs/en/skills) | Commands moved to `.claude/skills/`, `disable-model-invocation` ([08](08-commands-skills.md)) |
+| [Headless](https://code.claude.com/docs/en/headless) | `--json-schema` / `structured_output`, `--bare`, turn and budget caps ([02](02-json-handoff.md), [11](11-operations.md)) |
+| [Prompt caching](https://code.claude.com/docs/en/prompt-caching) | Model and effort switches, TTL, `/usage` ([06](06-token-saving.md)) |
+| [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) | A separate skeptical evaluator ([03](03-code-veto.md)) |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | Progress file and git between sessions ([11](11-operations.md)) |
+| [Multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | 90.2% better at about 15× tokens ([01](01-organization.md)) |
+| [Honeytokens](https://www.anthropic.com/research/honeytokens) | About 93% of escapes would have been stopped ([05](05-hook-guard.md)) |
+| [Components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | Say what memory is for, not how to use it ([09](09-memory.md)) |
+| [Demystifying evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | Start with 20-50 tasks from real failures; pass^k for consistency. Not applied yet |
+
+Docs and posts read in December 2026. CLI flags were checked on Claude Code 2.1.332 (`--max-turns`, `--permission-prompts none`).
 
 ## Community repositories
 READMEs of Claude Code and agent repositories with many stars, downloads or recommendations, read in December 2026. Their numbers are their own.
@@ -40,6 +52,15 @@ READMEs of Claude Code and agent repositories with many stars, downloads or reco
 | [gstack](https://github.com/garrytan/gstack) | Replays real commands to count false alarms (0.39% asked on harmless) | [guard_replay.py](../global/guard_replay.py) |
 | [caveman](https://github.com/JuliusBrussee/caveman), [ccusage](https://github.com/ryoppippi/ccusage) | Cost tracks cache writes, not only tokens | Cache write/read columns in `token_report.py` |
 | [task-master](https://github.com/eyaltoledano/claude-task-master) | MCP tool definitions cost tokens | Habit in [06](06-token-saving.md) |
+| [defending-code-reference-harness](https://github.com/anthropics/defending-code-reference-harness) | Finder → critic → judge in clean contexts | Note in [01](01-organization.md) |
+| [ratchet](https://github.com/itsthecsguy/ratchet) | Confirmed finding → rule + test, logging before blocking | Note in [05](05-hook-guard.md) |
+| [cc-safety-net](https://github.com/kenryu42/cc-safety-net) | Guard shell reads of secrets | Guard asks before `cat .env`, `~/.ssh`, `~/.aws` |
+| [planning-with-files](https://github.com/OthmanAdi/planning-with-files) | Plan file re-read after compaction (13.3 → 5.0 turns, its own run) | Note in [09](09-memory.md) |
+| [context-mode](https://github.com/mksglu/context-mode) | Tools return the answer, not raw data | Note in [04](04-code-first.md) |
+| [token-optimizer](https://github.com/alexgreensh/token-optimizer) | Nudge after repeated failures | Habit in [06](06-token-saving.md) |
+| [agnix](https://github.com/agent-sh/agnix) | Lint agent config files | Mentioned in [08](08-commands-skills.md); not installed (extra runtime) |
+| [backpass](https://github.com/kunchenguid/backpass), [claude-reflect](https://github.com/BayramAnnakov/claude-reflect) | Change memory only with evidence | One line in [09](09-memory.md) |
+| [taskmaster](https://github.com/blader/taskmaster) | Stop gate on a fixed done token | Not applied: same reason as the gstack Stop hook |
 | [superpowers](https://github.com/obra/superpowers), [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code), [security-audit-skill](https://github.com/cloudflare/security-audit-skill), [autoresearch](https://github.com/karpathy/autoresearch) | Re-inject rules after compaction; Stop gates; a separate refuter; keep-or-discard loops | Not applied: unmeasured, or more rules and hooks than they would save |
 
 Also read, not applied: opencode, Codex, Gemini CLI, Cline, OpenHands, deer-flow, oh-my-openagent, pi, ruflo, Playwright MCP, claude-code-action, Agent SDK, agency-agents, gsd, addyosmani/agent-skills, anthropics/skills, awesome-claude-code. They are other harnesses, need extra runtimes or services, or repeat what is already here.

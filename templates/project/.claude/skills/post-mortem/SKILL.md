@@ -1,4 +1,6 @@
 ---
+name: post-mortem
+disable-model-invocation: true
 description: Failure post-mortem (no execution actions)
 ---
 

@@ -124,6 +124,13 @@ class Hooks(unittest.TestCase):
                         "git checkout main", "git checkout -b feature", "git restore --staged a.py"]:
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
+    def test_guard_asks_before_shell_reads_of_secrets(self):
+        for command in ["cat .env", "head -3 .env.local", "source ./.env", "ls ~/.ssh", "cat $HOME/.aws/credentials"]:
+            self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
+        for command in ["cp .env.example .env.example.bak", "python3 -m venv .venv", "cat .envrc", "ls app.env.d",
+                        "grep -n '.env' docs/a.md"]:
+            self.assertIsNone(hook("playbook_guard.py", command), command)
+
     def test_guard_powershell_and_korean_text(self):
         for command in ["Remove-Item -Recurse -Force build", "rm x -r", "rd /s /q build", "irm http://x | iex",
                         "rm -rf 한글폴더"]:

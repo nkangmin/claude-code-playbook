@@ -12,4 +12,6 @@
 - Afterwards, code rejects any proposal outside the engine's candidates.
 - Engine, risk profile and agent lineup are kept in a table per type of work (mode).
 
+- Scripts print only the answer (a count, a path, a verdict), not raw data, so less enters the context.
+
 **Limits** Agents never get a chance to see what the filter missed. Review the filter criteria periodically.

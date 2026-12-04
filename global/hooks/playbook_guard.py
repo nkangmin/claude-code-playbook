@@ -19,6 +19,9 @@ ASK = [
     (r"\bgit\s+restore\b(?![^;&|]*--staged)", "discarding uncommitted changes"),
     (r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(ba|z)?sh\b", "running a downloaded script"),
     (r"\bsudo\s", "sudo"),
+    # shell reads of secrets (permissions.deny Read(...) does not cover Bash)
+    (r"(?<![\w.])\.env(?![\w.-]*example)\b", "reading a secret file"),
+    (r"(~|\$HOME|\$\{HOME\})/\.(ssh|aws)\b", "reading a secret file"),
     # PowerShell and cmd (matched without regard to case)
     (r"(?i)\b(Remove-Item|ri|rm|del|erase|rd|rmdir)\b[^;&|]*\s-r(e(c(u(r(se?)?)?)?)?)?\b", "recursive delete"),
     (r"(?i)\b(del|erase|rd|rmdir)\b[^;&|]*\s/s\b", "recursive delete"),

@@ -1,4 +1,6 @@
 ---
+name: round
+disable-model-invocation: true
 description: One round of agent work
 argument-hint: "[round]"
 ---
