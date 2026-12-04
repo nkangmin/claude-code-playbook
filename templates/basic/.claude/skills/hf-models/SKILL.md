@@ -14,7 +14,7 @@ Parameters come from `safetensors.total`; license from `cardData.license`. Model
 
 **3. Compare** at most 5 models in one table: id, parameters, license, gated, downloads, last updated, why it fits. Drop models whose license or size rules them out, and say so. Prefer the official publisher's repository over re-uploads.
 
-**4. Load** Give the shortest working code for the chosen model and where it runs, for example:
+**4. Load** Before promising local code, check the runtime installs on this machine (`python3 -m pip index versions torch`; Intel Macs get no wheels for new Python versions, so a separate Python 3.12 venv with older torch, `transformers<4.50` and `numpy<2` may be needed). Give the shortest working code for the chosen model and where it runs, for example:
 ```python
 from transformers import pipeline
 pipe = pipeline("<task>", model="<id>")
