@@ -68,7 +68,7 @@
 - `~/.claude` 재설치: 자동 모드가 막아 사용자가 직접 `--apply --lang ko` 실행. 이후 `--check` → matches this repo.
 - 확인 안 함: 새 훅의 품질 효과, 후보 검토와 `eval_run.py --run` 실제 실행(사용량 소모), Windows에서 새 훅, settings `env`가 훅에 전달되는지(문서 미기재, Bash에선 보임).
 - 사용자 지침: `~/.claude/CLAUDE.md` 맨 위(플레이북 블록 밖)에 "답변은 무조건 한국어로" 추가. 메모리에도 저장.
-- 푸시 실패: 토큰에 `workflow` 권한이 없어 `.github/workflows/test.yml` 변경(2bda096의 --check CI 단계)을 GitHub가 거부. 로컬은 origin/main보다 3커밋 앞섬.
+- 푸시: 처음엔 토큰에 `workflow` 권한이 없어 CI 파일 변경이 거부됨. 사용자가 `repo`+`workflow` 권한 토큰을 새로 만들어 직접 푸시해 해결.
 
 ## 다음 세션에서 할 일
 1. 새 세션에서 새 훅이 실제로 도는지 확인: `/hooks` 대신 `~/.claude/settings.json`의 PostToolUseFailure·SessionStart 항목, Bash를 3번 일부러 실패시켜 넛지 문구가 나오는지.
