@@ -76,3 +76,9 @@
 3. `python3 global/eval_run.py tasks.jsonl --run -k 3`로 pass^k 기준값 측정(사용량 소모, 사용자 확인 후).
 4. 기준값이 생기면 Stop 게이트(`--stop-gate`)·넛지 효과를 켜고 끈 채 비교.
 
+
+## 2026-12-05 후속: 훅 확인·평가 후보 검토
+- 훅 확인: `~/.claude/settings.json`에 PreToolUse(guard, trim)·PostToolUseFailure(nudge)·SessionStart compact 항목 있음. `install.py --check` → matches this repo. Bash를 일부러 3번 연속 실패시키자 3번째에 넛지 문구가 나옴(실제 동작 확인).
+- 확인 안 함: compact 재주입 훅(이번 세션에서 압축이 일어나지 않음).
+- 평가 후보 21개 검토 결과 tasks.jsonl로 만들 수 있는 것 0개(상세: `~/.claude/playbook-evals/review.md`, 저장소 밖). 대부분 실패가 아니거나(결정·범위 확장), 노션·캘린더·텔레그램 등 GUI/외부 서비스라 셸 check가 안 되고, 작업 폴더에 git이 없어 이전 상태도 없음.
+- 따라서 3·4번(`eval_run.py --run`, Stop 게이트·넛지 비교)은 막힘. 대안 후보: 이 저장소 git 기록을 과제로 쓰기(부모 커밋에서 시작, 커밋 내용을 프롬프트로, check는 `python3 -m unittest discover -s tests`). 사용자 결정 필요.
