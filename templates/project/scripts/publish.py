@@ -23,7 +23,7 @@ RULES = {
     "filled-in secret entry": r"(?m)^[ \t]*(export )?[A-Z_]*(SECRET|TOKEN|API_KEY|APP_KEY|PASSWORD|CHAT_ID|ACCOUNT)[A-Z_]*=[\"']?[A-Za-z0-9_\-:/+]{8,}",
     "personal email": r"[\w.+-]+@(gmail|naver|daum|kakao|icloud|hanmail|outlook|hotmail)\.(com|net)",
     "Tailscale address": r"\b[\w-]+\.(?!tail1(234)?\.)[\w-]+\.ts\.net\b",
-    "local machine path": r"/(Users|home)/" r"(?!you\b)[A-Za-z][\w.-]*",
+    "local machine path": r"/(Users|home)/" r"(?!(?:you|me)\b)[A-Za-z][\w.-]*",  # you, me: placeholder names in docs and tests
 }
 COMPILED = {name: re.compile(rx) for name, rx in RULES.items()}
 SKIP_CONTENT = ("vendor/",)

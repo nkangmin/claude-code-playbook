@@ -241,5 +241,16 @@ class Hooks(unittest.TestCase):
         self.assertEqual(eval_run.scores({"a": [True, True], "b": [True, False], "c": [False, False]}), (2 / 3, 1 / 3))
 
 
+class PublishScan(unittest.TestCase):
+    def test_local_path_rule_skips_placeholder_names(self):
+        sys.path.insert(0, str(ROOT / "templates" / "project" / "scripts"))
+        import publish as scanner
+        home = "/" + "Users/"
+        for text in [home + "alice/x", "/home/" + "bob", home + "mead/x"]:
+            self.assertTrue(scanner.findings("a.txt", text), text)
+        for text in [home + "you/x", "rm -rf /tmp/.." + home + "me", "/home/" + "me/"]:
+            self.assertFalse(scanner.findings("a.txt", text), text)
+
+
 if __name__ == "__main__":
     unittest.main()
