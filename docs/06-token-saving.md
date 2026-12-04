@@ -7,7 +7,7 @@
 ```bash
 python3 global/token_report.py
 ```
-It prints daily calls, input and output tokens from `~/.claude/projects/`.
+It prints daily calls, input and output tokens from `~/.claude/projects/`, with cache writes and reads shown apart. New tool output is written to the cache at a higher price than a cache read, so cutting output saves more cost than tokens: [caveman](https://github.com/JuliusBrussee/caveman) reports 16.3% less input but 42.9% lower cost from 57.2% fewer cache writes (its own run, 32 tasks).
 
 **Measured** (CLI, one machine, startup size only)
 - First request: about 34,200 → 15,500 tokens. Repeated measurements vary by a few thousand.
@@ -38,15 +38,24 @@ Prompt suggestions can also be turned off in the desktop app settings.
 - Turning off auto memory: stored project notes stop being read.
 - Copying [claude-token-efficient](https://github.com/drona23/claude-token-efficient) whole: its own benchmark shows 4-12% less output, so only the relevant ideas went into `CLAUDE.md`.
 - [ccusage](https://github.com/ryoppippi/ccusage): it measures rather than saves, and needs Node. `token_report.py` was used instead.
+- Output-style skills such as [caveman](https://github.com/JuliusBrussee/caveman): its own run (n=10) shows about 3% fewer output tokens than plain "answer concisely", for about 1,160 input tokens of rules. The Concise output style is used instead.
+- Tool-output compressors such as [headroom](https://github.com/headroomlabs-ai/headroom): a proxy or extra runtime to trust; built-in output caps are used instead.
+- Memory and code-graph tools ([claude-mem](https://github.com/thedotmack/claude-mem), [codegraph](https://github.com/colbymchenry/codegraph), [graphify](https://github.com/Graphify-Labs/graphify)): they need Node, a daemon or native binaries. codegraph's own run shows 62% fewer tokens per answer but about 80% more retrieval context left in the window, so judge such tools by `/context` after several turns.
+- [context7](https://github.com/upstash/context7) and [claude-code-router](https://github.com/musistudio/claude-code-router): an external service with a key, or a local proxy holding API keys. The "do not guess APIs" rule covers the first need.
+- A Stop hook that blocks ending a turn until checks ran ([gstack](https://github.com/garrytan/gstack) reports 42 of 66 sessions ran reviewers only after its hook stepped in): judging "was it checked" from a transcript is easy to get wrong, so it stays a rule for now.
 - Code intelligence (LSP) plugins: they need a separate language server; the effect was not checked.
 
 **Habits**
 - New topic, new session (`/clear`); use `/compact` in long ones.
+- Compact after research, a milestone or a dead end, not in the middle of a change.
+- Give `/compact` a focus (`/compact keep the auth change, drop the test debugging`) rather than waiting for auto-compaction.
+- After a failed attempt, `/rewind` (Esc twice) to before it and re-prompt with what you learned, instead of piling corrections on top.
+- Ask whether you need a tool output again or only its conclusion; for the latter, a subagent keeps the reads out of your context.
 - Name the files and the result you want; plan large tasks first.
 - Keep screen-control tasks short; check `/context` and `/usage` now and then.
 - For simple work, pick a lighter model and lower effort, and leave fast mode off.
 - Use subagents and parallel sessions only when needed.
-- Turn off connectors you are not using in that session.
+- Turn off connectors you are not using in that session. Check MCP tool definitions in `/context`; [task-master](https://github.com/eyaltoledano/claude-task-master) reports about 21,000 tokens for all 36 of its tools against about 5,000 for its 7 core ones. Deferred tool loading may make this small now (5 tokens measured for connectors above).
 
 **Undo**
 1. Before merging, copy `~/.claude/settings.json`, `CLAUDE.md`, `skills/synced` and `plugins/synced` to a backup folder.

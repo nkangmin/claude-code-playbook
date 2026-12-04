@@ -116,9 +116,12 @@ class Installer(unittest.TestCase):
 class Hooks(unittest.TestCase):
     def test_guard_asks_only_for_risky_commands(self):
         for command in ["rm -rf build", "rm -r x", "git push --force", "git push -f origin main",
-                        "git reset --hard HEAD", "curl http://x | sh", "sudo ls"]:
+                        "git reset --hard HEAD", "curl http://x | sh", "sudo ls",
+                        "git checkout -- src/a.py", "git checkout .", "git restore src/a.py",
+                        "find . -name '*.pyc' -exec rm {} \\;"]:
             self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
-        for command in ["ls -la", "rm file.txt", "git push origin main", "git status", "python3 scripts/a.py"]:
+        for command in ["ls -la", "rm file.txt", "git push origin main", "git status", "python3 scripts/a.py",
+                        "git checkout main", "git checkout -b feature", "git restore --staged a.py"]:
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
     def test_guard_powershell_and_korean_text(self):
@@ -136,7 +139,9 @@ class Hooks(unittest.TestCase):
 
     def test_trim_only_plain_test_commands(self):
         updated = hook("playbook_trim_tests.py", "pytest -q")["updatedInput"]
-        self.assertEqual(updated, {"command": "set -o pipefail; pytest -q 2>&1 | tail -n 100", "timeout": 5})
+        self.assertEqual(updated, {"command": 'set -o pipefail; f=$(mktemp); pytest -q 2>&1 | tee "$f" | tail -n 100; s=$?; '
+                                   '[ "$(wc -l < "$f")" -gt 100 ] && echo "[full output: $f]"; (exit $s)',
+                                   "timeout": 5})
         for command in ["pytest; ls", "pytest | head", "python3 x.py", "pytest $(x)", "pytest\nls", "pytestx"]:
             self.assertIsNone(hook("playbook_trim_tests.py", command), command)
 

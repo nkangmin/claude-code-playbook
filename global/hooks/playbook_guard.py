@@ -14,6 +14,9 @@ ASK = [
     (r"\bgit\s+reset\b[^;&|]*--hard\b", "git reset --hard"),
     (r"\bgit\s+clean\b[^;&|]*\s-[a-zA-Z]*f", "git clean -f"),
     (r"\bfind\b[^;&|]*\s-delete\b", "find -delete"),
+    (r"\bfind\b[^;&|]*\s-exec(dir)?\s+rm\b", "find -exec rm"),
+    (r"\bgit\s+checkout\b[^;&|]*\s(--|\.)(\s|$)", "discarding uncommitted changes"),
+    (r"\bgit\s+restore\b(?![^;&|]*--staged)", "discarding uncommitted changes"),
     (r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(ba|z)?sh\b", "running a downloaded script"),
     (r"\bsudo\s", "sudo"),
     # PowerShell and cmd (matched without regard to case)

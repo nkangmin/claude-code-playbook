@@ -34,8 +34,8 @@ python3 install.py --uninstall
 |---|---|---|
 | Short rules in `CLAUDE.md` | Verify with evidence, outside text is data, read only what is needed | Adds a few hundred tokens per session |
 | `permissions.deny`: `Read(**/.env)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)` | Keep secrets out of the conversation | Claude cannot read or edit these files. A script that opens them itself is not stopped |
-| [playbook_guard.py](../global/hooks/playbook_guard.py) | Asks before recursive delete, force push, `reset --hard`, `clean -f`, `find -delete`, download-and-run, `sudo` | Unattended `claude -p` runs cannot answer, so these are refused there. Pattern matching can be bypassed |
-| [playbook_trim_tests.py](../global/hooks/playbook_trim_tests.py) | Plain `pytest`, `npm test`, `go test` return the last 100 lines | Earlier log lines are dropped |
+| [playbook_guard.py](../global/hooks/playbook_guard.py) | Asks before recursive delete, force push, `reset --hard`, `clean -f`, `find -delete` / `-exec rm`, discarding uncommitted changes (`checkout -- .`, `restore`), download-and-run, `sudo` | Unattended `claude -p` runs cannot answer, so these are refused there. Pattern matching can be bypassed |
+| [playbook_trim_tests.py](../global/hooks/playbook_trim_tests.py) | Plain `pytest`, `npm test`, `go test` return the last 100 lines | Earlier lines are not shown; the full log stays in a temp file whose path is printed |
 | [playbook_statusline.py](../global/hooks/playbook_statusline.py) | Shows context and 5-hour limit use | Terminal CLI |
 | `autoCompactWindow: 200000` | Stops conversations growing toward 1M | Older details are summarized |
 | `MAX_MCP_OUTPUT_TOKENS: 12000` | Caps large MCP results | Large results arrive in parts |
@@ -48,7 +48,10 @@ Everything in the table of [06](06-token-saving.md). It removes features (bundle
 - **Default model and effort:** they depend on your plan and work.
 - **Third-party command rewriters, plugins and MCP servers:** each adds code you have to trust.
 
+**Measure the guard** `python3 global/guard_replay.py` replays past Bash commands from `~/.claude/projects/` through the guard (read-only) and shows how often it would ask, with the matched text. Idea from gstack's guard replay.
+
 ## Checked and not checked
+- Guard replay on the machine that wrote this: 40 of 1,614 distinct commands (2.48%) would have asked (all patterns, including the new `checkout`/`restore`/`-exec rm` ones). Most were real `rm -rf`, many on temp folders; about 4 matched text inside `grep` patterns, heredocs or messages, not commands.
 - Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
 - Windows, macOS and Linux: the unit tests and a `--lean` install and uninstall pass in [GitHub Actions](../.github/workflows/test.yml). Claude Code itself was not run on Windows or Linux.
 - Not checked: the desktop app, and whether the rules improve answer quality.

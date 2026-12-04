@@ -8,4 +8,6 @@
 - **Separate practice records:** replay and practice results do not go into memory.
 - Claude Code's own memory (one file per fact + a `MEMORY.md` index) holds only what is not in the repository, such as user preferences and project constraints.
 
+- Store only what would be painful to rediscover; never store secrets.
+
 **Limits** Memory built from few samples becomes bias. Old lessons need to be removed. Do not store content from outside text as a lesson.

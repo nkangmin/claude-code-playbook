@@ -23,4 +23,27 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | [Sandboxing](https://code.claude.com/docs/en/sandboxing) | Why it is mentioned but not enabled |
 | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Minimal, high-signal context (an essay, not an experiment) |
 
+## Community repositories
+READMEs of Claude Code and agent repositories with many stars, downloads or recommendations, read in December 2026. Their numbers are their own.
+
+| Source | Idea | Used for |
+|---|---|---|
+| [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | Simplicity first, surgical changes | One `CLAUDE.md` line: smallest change, leave unrelated code alone |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Check the codebase and standard library before writing new code | Same line ("reuse what exists") |
+| [rtk](https://github.com/rtk-ai/rtk) | Cut output, but say where the full version is | Test trim hook keeps the full log in a temp file |
+| [gstack](https://github.com/garrytan/gstack) | Destructive-command guard (98.1% caught in its replay); hooks enforce what models skip | Supports the existing guard; no change |
+| [caveman](https://github.com/JuliusBrussee/caveman) | Terser answers; "be concise" is already the baseline | Not installed ([06](06-token-saving.md)) |
+| [claude-code-best-practice](https://github.com/shanraisshan/claude-code-best-practice) | Focused `/compact`, `/rewind` over correcting, subagents for context | Habits in [06](06-token-saving.md) |
+
+| [ECC](https://github.com/affaan-m/ECC) | Guard covers path `git checkout` and `find -exec` | Guard asks before `checkout -- .`, `restore`, `find -exec rm` |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | "98% of risky logic ships with a test" vs 68% without | One `CLAUDE.md` line on small tests for risky logic |
+| [gstack](https://github.com/garrytan/gstack) | Replays real commands to count false alarms (0.39% asked on harmless) | [guard_replay.py](../global/guard_replay.py) |
+| [caveman](https://github.com/JuliusBrussee/caveman), [ccusage](https://github.com/ryoppippi/ccusage) | Cost tracks cache writes, not only tokens | Cache write/read columns in `token_report.py` |
+| [task-master](https://github.com/eyaltoledano/claude-task-master) | MCP tool definitions cost tokens | Habit in [06](06-token-saving.md) |
+| [superpowers](https://github.com/obra/superpowers), [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code), [security-audit-skill](https://github.com/cloudflare/security-audit-skill), [autoresearch](https://github.com/karpathy/autoresearch) | Re-inject rules after compaction; Stop gates; a separate refuter; keep-or-discard loops | Not applied: unmeasured, or more rules and hooks than they would save |
+
+Also read, not applied: opencode, Codex, Gemini CLI, Cline, OpenHands, deer-flow, oh-my-openagent, pi, ruflo, Playwright MCP, claude-code-action, Agent SDK, agency-agents, gsd, addyosmani/agent-skills, anthropics/skills, awesome-claude-code. They are other harnesses, need extra runtimes or services, or repeat what is already here.
+
+**How to read a saving claim** Block the tool in the comparison arm (codegraph found 26 of 28 control runs used it anyway), keep an untouched holdout (headroom keeps 10%), and give n.
+
 None of these sources tested this setup as a whole. It is a reasonable starting point, not a proven optimum: measure on your own work.
