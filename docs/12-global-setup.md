@@ -65,6 +65,8 @@ Set `PLAYBOOK_DISABLED_HOOKS` to a list of `guard`, `trim`, `nudge`, `compact`, 
 
 **Build an eval set** `python3 global/eval_mine.py` collects turns you corrected or interrupted into `~/.claude/playbook-evals/candidates.jsonl` (outside the repo: it holds your conversation text). Pick 20-50 real failures by hand, write each as `{"id", "prompt", "dir", "check"}`, then `python3 global/eval_run.py tasks.jsonl --run -k 3` reports pass@k and pass^k. Each trial runs `claude -p` in a temp copy of `dir`, so it uses your Claude usage; without `--run` it only counts runs.
 
+**First baseline (one machine, 2026-12-05)** The 21 mined candidates gave no usable task: most were not failures, or were GUI and outside-service work no shell check can judge. So 3 tasks were cut from this repository's own history: start at the parent of a guard commit, describe the change, and judge with that commit's test cases hidden from Claude (checked: parent fails, real commit passes). With the playbook installed, default model, k=3: `guard-discard` PPP, `guard-secrets` ..P, `guard-quoted` PPP, so pass@3 100%, pass^3 67%, about 15 minutes. Three tasks from one area are too few to compare settings; the failed trials were not inspected (temp copies are deleted).
+
 **Measure the guard** `python3 global/guard_replay.py` replays past Bash commands from `~/.claude/projects/` through the guard (read-only) and shows how often it would ask, with the matched text. Idea from gstack's guard replay.
 
 ## Checked and not checked
@@ -72,7 +74,7 @@ Set `PLAYBOOK_DISABLED_HOOKS` to a list of `guard`, `trim`, `nudge`, `compact`, 
 - After ignoring quoted text and temp-folder deletes, on the same 1,669 commands: 53 (3.18%) before, 37 (2.22%) after. What still asks: `rm -r` on variables (`"$T"`) or project folders, and quoted text in commands that also run code (`python3 -c`, `bash`), which is kept on purpose.
 - Session replay on 151 logs of the machine that wrote this: 108 failed Bash calls, the nudge would have fired 3 times; 503 turns, the Stop gate would have blocked 1 (0.2%); 57 compactions in 10 sessions. The eval miner found 21 candidates (19 corrections, 2 interrupts), some not failures ("아니, 괜찮아"), so review is needed.
 - `--check` on that machine found the installed guard older than the repo.
-- Not checked: whether the nudge, compact and Stop hooks change results, and `eval_run.py --run` with real tasks (no tasks reviewed yet). `settings.json` `env` reaching hooks is inferred: hooks inherit the process environment and Bash saw such a value; the docs do not say it.
+- Not checked: whether the nudge, compact and Stop hooks change results, and how the 3-task baseline above generalizes. `settings.json` `env` reaching hooks is inferred: hooks inherit the process environment and Bash saw such a value; the docs do not say it.
 - Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
 - Windows, macOS and Linux: the unit tests and a `--lean` install and uninstall pass in [GitHub Actions](../.github/workflows/test.yml). Claude Code itself was not run on Windows or Linux.
 - Not checked: the desktop app, and whether the rules improve answer quality.
