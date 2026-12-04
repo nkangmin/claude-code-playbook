@@ -6,9 +6,10 @@
   python3 install.py                 show what would change (writes nothing)
   python3 install.py --apply         install the safe profile
   python3 install.py --apply --lean  also install the aggressive token savers
-  python3 install.py --apply --stop-gate   also add the opt-in Stop hook (docs/12)
+  python3 install.py --apply --stop-gate   also add the opt-in Stop hook (docs/en/13)
   python3 install.py --uninstall     remove what this installer added
   python3 install.py --check         report where the installed copy differs from this repo
+  python3 install.py --apply --agents  also add the task-sized team (agents) and /team, /handoff skills
   --lang ko   Korean CLAUDE.md rules      --claude-dir DIR   default ~/.claude
 
 Existing values are never overwritten: only missing keys and list items are added.
@@ -33,6 +34,17 @@ EVENTS = [("PreToolUse", "Bash", "Bash|PowerShell", HOOKS[0]),
           ("PostToolUseFailure", "Bash", "Bash", HOOKS[3]),
           ("SessionStart", "compact", "compact", HOOKS[4])]
 STOP = ("Stop", None, None, HOOKS[5])
+# --agents: task-sized team and skills, copied from templates/basic/.claude (paths relative to ~/.claude)
+TEAM_SOURCE = Path(__file__).resolve().parent / "templates" / "basic" / ".claude"
+TEAM = ["agents/searcher.md", "agents/implementer.md", "agents/reviewer.md",
+        "skills/team/SKILL.md", "skills/handoff/SKILL.md"]
+
+
+def installed_path(root, key):
+    """Manifest file keys: a bare hook name, or a path relative to ~/.claude. Other keys give None."""
+    if key in TEAM:
+        return root / key
+    return root / "hooks" / key if key in HOOKS else None
 WINDOWS = os.name == "nt"
 
 
@@ -208,6 +220,13 @@ def check(root, settings, record, md):
             problems.append("hooks/%s is missing" % name)
         elif digest(target) != digest(SOURCE / "hooks" / name):
             problems.append("hooks/%s differs from the repo" % name)
+    for key in record["files"]:
+        if key in TEAM:
+            target = root / key
+            if not target.exists():
+                problems.append("%s is missing" % key)
+            elif digest(target) != digest(TEAM_SOURCE / key):
+                problems.append("%s differs from the repo" % key)
     for handler in record["hooks"]:
         if isinstance(handler, dict) and not has_hook(settings, handler):
             problems.append("hook no longer in settings.json: %s" % handler["command"])
@@ -227,6 +246,8 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true")
     ap.add_argument("--lean", action="store_true")
     ap.add_argument("--stop-gate", action="store_true")
+    ap.add_argument("--agents", action="store_true",
+                    help="also install the searcher/implementer/reviewer agents and /team, /handoff skills")
     ap.add_argument("--lang", choices=["en", "ko"], default="en")
     ap.add_argument("--claude-dir", default=os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude")
     args = ap.parse_args(argv)
@@ -258,9 +279,11 @@ def main(argv=None):
             else:
                 md_path.unlink()
         for name, sha in record["files"].items():
-            path = root / "hooks" / name
-            if path.exists() and digest(path) == sha:
+            path = installed_path(root, name)
+            if path and path.exists() and digest(path) == sha:
                 path.unlink()
+                if "/skills/" in "/" + name and not any(path.parent.iterdir()):
+                    path.parent.rmdir()
         manifest_path.unlink()
         print("Removed what the installer added. Values you changed afterwards were left alone.")
         return 0
@@ -268,13 +291,15 @@ def main(argv=None):
     changes = merge(settings, args.lean, root, record, args.stop_gate)
 
     copies = []
-    for name in HOOKS:
-        source, target = SOURCE / "hooks" / name, root / "hooks" / name
+    files = [(name, SOURCE / "hooks" / name) for name in HOOKS]
+    files += [(key, TEAM_SOURCE / key) for key in TEAM if args.agents or key in record["files"]]
+    for name, source in files:
+        target = installed_path(root, name)
         if target.exists() and digest(target) != digest(source) and digest(target) != record["files"].get(name):
             raise SystemExit("%s exists and was not installed by this script; nothing was changed." % target)
         if not target.exists() or digest(target) != digest(source):
             copies.append((source, target))
-            changes.append("copy hooks/%s" % name)
+            changes.append("copy %s" % (name if "/" in name else "hooks/" + name))
 
     block = "%s\n%s%s\n" % (BEGIN, (SOURCE / ("CLAUDE.%s.md" % args.lang)).read_text(encoding="utf-8"), END)
     new_md = md
@@ -297,8 +322,11 @@ def main(argv=None):
     for source, target in copies:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-    for name in HOOKS:
-        record["files"][name] = digest(root / "hooks" / name)
+    copied = {target for _, target in copies}
+    for name, _ in files:
+        target = installed_path(root, name)
+        if target in copied or name in record["files"]:  # a matching file that was already there stays the user's
+            record["files"][name] = digest(target)
     write(manifest_path, json.dumps(record, indent=2, ensure_ascii=False) + "\n")
     write(settings_path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
     if new_md != md:

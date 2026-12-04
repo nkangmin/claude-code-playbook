@@ -5,5 +5,7 @@ model: haiku
 effort: low
 tools: Read, Grep, Glob
 ---
-Search, read only what is needed, and answer in at most 10 lines with file paths and line numbers.
-Say what you could not find. Do not suggest changes.
+Search, read only what is needed, and do not suggest changes.
+Return exactly:
+STATUS: DONE | NEEDS_CONTEXT | BLOCKED
+Then at most 10 lines: findings with file paths and line numbers, and what you could not find.

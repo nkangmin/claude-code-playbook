@@ -60,6 +60,9 @@ python3 install.py --check
 ## `--stop-gate` (선택)
 [playbook_stop.py](../../setup/hooks/playbook_stop.py)를 더한다. 턴에서 코드 파일(`.md`, `.json` 같은 메모 제외)을 고치고 마지막 수정 뒤 명령을 하나도 안 돌렸으면, 확인을 돌리거나 검증 안 한 것을 말하라고 한 번 묻는다. 두 번 연속 막지는 않는다(`stop_hook_active`). 드물게 걸리고(아래) 늦을 수 있는 기록으로 판단해서 기본값이 아니다.
 
+## `--agents` (선택)
+[templates/basic](../../templates/basic)의 작업 크기별 팀을 `~/.claude`에 복사해 모든 프로젝트에서 쓰게 한다: `agents/searcher.md`(haiku), `agents/implementer.md`(sonnet), `agents/reviewer.md`(sonnet, 위험한 diff에는 opus), `/team`과 `/handoff` 스킬. 훅처럼 매니페스트에 기록되고, `--check`가 수정을 보고하며 `--uninstall`이 지운다. 프로젝트에 같은 이름의 에이전트가 있으면 그쪽이 이긴다. [12](12-model-selection.md) 참고.
+
 ## 훅 끄기
 `PLAYBOOK_DISABLED_HOOKS`에 `guard`, `trim`, `nudge`, `compact`, `stop` 또는 `all`을 넣는다. 예: `settings.json`의 `env`나 셸에서 `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. 훅은 설치된 채로 아무것도 하지 않고 끝난다.
 
@@ -70,7 +73,7 @@ python3 install.py --check
 
 **다른 훅 측정** `python3 tools/session_replay.py`는 같은 기록을 넛지와 Stop 훅에 재생하고 압축 횟수를 센다(읽기 전용).
 
-**준비된 평가 세트** [evals/](../../evals)에 숨긴 테스트가 있는 작은 일반 과제 4개(버그 수정 2, 기능 2)가 있다. 단위 테스트가 각 시작 프로젝트는 숨긴 테스트에 실패하고 참고 답안은 통과하는지 확인한다. `python3 tools/eval_run.py evals/tasks.jsonl --run -k 3 --keep failed/`로 돌리고, 실패한 시도의 결과를 남긴다.
+**준비된 평가 세트** [evals/](../../evals)에 숨긴 테스트가 있는 작은 일반 과제 6개(버그 수정 2, 기능 2, 어려운 것 2)가 있다. 단위 테스트가 각 시작 프로젝트는 숨긴 테스트에 실패하고 참고 답안은 통과하는지 확인한다. `python3 tools/eval_run.py evals/tasks.jsonl --run -k 3 --keep failed/`로 돌리고, 실패한 시도의 결과를 남긴다.
 
 **일반 기준값 (기기 한 대, 2026-12-05)** `evals/`의 과제 4개, 플레이북 설치 상태, 기본 모델, k=3: 12번 모두 통과(pass^3 100%), 약 4.5분. 두 설정을 가르기에는 너무 쉽다. 규칙이나 훅을 비교하기 전에 더 어려운 과제가 필요하다.
 

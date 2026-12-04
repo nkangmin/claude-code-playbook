@@ -59,10 +59,10 @@ python3 install.py --uninstall
 | 폴더 | 내용 |
 |---|---|
 | [setup/](setup) | `install.py`가 `~/.claude`에 넣는 것: 규칙(`CLAUDE.en.md`, `CLAUDE.ko.md`)과 [훅](setup/hooks). 플러그인 루트이기도 하다 |
-| [templates/basic](templates/basic) | 아무 프로젝트: 짧은 `CLAUDE.md`, 안전한 `settings.json`, 검색자·구현자·리뷰어 에이전트(haiku/sonnet/opus), `/team`과 `/handoff` 스킬 |
+| [templates/basic](templates/basic) | 아무 프로젝트: 짧은 `CLAUDE.md`, 안전한 `settings.json`, 검색자·구현자·리뷰어 에이전트(haiku/sonnet, 위험한 리뷰엔 opus), `/team`과 `/handoff` 스킬 |
 | [templates/agent-pipeline](templates/agent-pipeline) | 멀티에이전트 파이프라인: 역할 에이전트, 코드 거부권, JSON 인계, 무인 실행 |
 | [tools/](tools) | 측정과 확인: 토큰 보고, 가드 재생, 세션 재생, 평가 실행기, 문서 검사 |
-| [evals/](evals) | 설정 비교용, 숨긴 테스트가 있는 작은 코딩 과제 4개 |
+| [evals/](evals) | 설정 비교용, 숨긴 테스트가 있는 작은 코딩 과제 6개(어려운 것 2개) |
 | [docs/ko](docs/ko), [docs/en](docs/en) | 가이드, 한국어와 영어 |
 | [tests/](tests) | 위 전부의 단위 테스트 |
 

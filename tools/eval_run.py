@@ -30,6 +30,28 @@ def scores(results):
             sum(all(r) and bool(r) for r in results.values()) / len(results))
 
 
+def usage_of(answer):
+    """Tokens, cost and turns from `claude -p --output-format json`, summed over every model used."""
+    try:
+        data = json.loads(answer)
+    except ValueError:
+        return None
+    per_model = data.get("modelUsage") or {}
+    tokens = sum(m.get(k, 0) for m in per_model.values()
+                 for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"))
+    return {"tokens": tokens, "output": sum(m.get("outputTokens", 0) for m in per_model.values()),
+            "cost": data.get("total_cost_usd", 0.0), "turns": data.get("num_turns", 0), "models": sorted(per_model)}
+
+
+def summary(trials):
+    """[(passed, usage)] -> mean tokens, mean cost, mean turns over trials that reported usage."""
+    used = [u for _, u in trials if u]
+    if not used:
+        return 0, 0.0, 0.0
+    return (sum(u["tokens"] for u in used) // len(used), sum(u["cost"] for u in used) / len(used),
+            sum(u["turns"] for u in used) / len(used))
+
+
 def trial(task, model, timeout, keep=None, label=""):
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp) / "work"
@@ -51,7 +73,7 @@ def trial(task, model, timeout, keep=None, label=""):
             (out / "claude.json").write_text(answer, encoding="utf-8")
             if check is not None:
                 (out / "check.txt").write_bytes(check.stdout + check.stderr)
-        return passed
+        return passed, usage_of(answer)
 
 
 def main(argv=None):
@@ -62,6 +84,7 @@ def main(argv=None):
     ap.add_argument("--model")
     ap.add_argument("--timeout", type=float, default=900, help="seconds per trial")
     ap.add_argument("--keep", help="folder to save failed trials (files, Claude's answer, check output)")
+    ap.add_argument("--out", help="append one JSON line per trial (task, model, passed, tokens, cost, turns)")
     args = ap.parse_args(argv)
     tasks = [json.loads(line) for line in open(args.tasks, encoding="utf-8") if line.strip()]
     for task in tasks:  # "dir" may be relative to the tasks file
@@ -75,13 +98,23 @@ def main(argv=None):
     if not args.run:
         print("%d tasks x %d trials = %d claude runs. Add --run to start." % (len(tasks), args.k, len(tasks) * args.k))
         return 0
-    results = {}
+    results, everything = {}, []
     for task in tasks:
-        results[task["id"]] = [trial(task, args.model, args.timeout, args.keep, "%s-%d" % (task["id"], i + 1))
-                               for i in range(args.k)]
-        print("%-30s %s" % (task["id"], "".join("P" if r else "." for r in results[task["id"]])), flush=True)
+        trials = [trial(task, args.model, args.timeout, args.keep, "%s-%d" % (task["id"], i + 1)) for i in range(args.k)]
+        results[task["id"]] = [passed for passed, _ in trials]
+        everything += trials
+        tokens, cost, turns = summary(trials)
+        print("%-26s %s  tokens %9d  cost $%.3f  turns %4.1f" % (
+            task["id"], "".join("P" if r else "." for r in results[task["id"]]), tokens, cost, turns), flush=True)
+        if args.out:
+            with open(args.out, "a", encoding="utf-8") as f:
+                for passed, usage in trials:
+                    f.write(json.dumps({"task": task["id"], "model": args.model or "default", "passed": passed,
+                                        **(usage or {})}) + "\n")
     capable, consistent = scores(results)
-    print("pass@%d %.0f%%   pass^%d %.0f%%" % (args.k, 100 * capable, args.k, 100 * consistent))
+    tokens, cost, turns = summary(everything)
+    print("pass@%d %.0f%%   pass^%d %.0f%%   mean per trial: tokens %d, cost $%.3f, turns %.1f" % (
+        args.k, 100 * capable, args.k, 100 * consistent, tokens, cost, turns))
     return 0
 
 

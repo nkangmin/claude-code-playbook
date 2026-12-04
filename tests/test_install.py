@@ -134,6 +134,57 @@ class Installer(unittest.TestCase):
         self.assertEqual(read(self.dir / "settings.json"), self.original)
 
 
+class Team(unittest.TestCase):
+    def test_agents_install_check_and_uninstall(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "agents").mkdir()
+        (folder / "agents" / "mine.md").write_text("keep me")
+        self.assertEqual(run(folder, "--apply", "--agents"), 0)
+        for key in install.TEAM:
+            self.assertEqual((folder / key).read_bytes(), (install.TEAM_SOURCE / key).read_bytes(), key)
+        self.assertEqual(run(folder, "--check"), 0)
+        (folder / "agents" / "searcher.md").write_text("edited")
+        self.assertEqual(run(folder, "--check"), 1)
+        (folder / "agents" / "searcher.md").write_bytes((install.TEAM_SOURCE / "agents/searcher.md").read_bytes())
+        self.assertEqual(run(folder, "--uninstall"), 0)
+        self.assertFalse((folder / "skills" / "team").exists())
+        self.assertEqual([p.name for p in (folder / "agents").iterdir()], ["mine.md"])
+
+    def test_identical_file_already_there_survives_uninstall(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        (folder / "agents").mkdir()
+        own = folder / "agents" / "reviewer.md"
+        own.write_bytes((install.TEAM_SOURCE / "agents/reviewer.md").read_bytes())
+        self.assertEqual(run(folder, "--apply", "--agents"), 0)
+        self.assertEqual(run(folder, "--uninstall"), 0)
+        self.assertTrue(own.exists())
+        self.assertFalse((folder / "agents" / "searcher.md").exists())
+
+    def test_unknown_manifest_keys_are_ignored(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        self.assertEqual(run(folder, "--apply", "--agents"), 0)
+        outside = folder.parent / ("outside-%s.md" % folder.name)
+        outside.write_text("x")
+        self.addCleanup(outside.unlink)
+        manifest = folder / install.MANIFEST
+        record = json.loads(manifest.read_text())
+        record["files"]["agents/gone.md"] = "0"
+        record["files"]["../" + outside.name] = install.digest(outside)
+        manifest.write_text(json.dumps(record))
+        self.assertEqual(run(folder, "--check"), 0)
+        self.assertEqual(run(folder, "--uninstall"), 0)
+        self.assertTrue(outside.exists())
+
+    def test_without_agents_flag_nothing_is_copied(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        self.assertEqual(run(folder, "--apply"), 0)
+        self.assertFalse((folder / "agents").exists())
+
+
 class Hooks(unittest.TestCase):
     def test_guard_asks_only_for_risky_commands(self):
         for command in ["rm -rf build", "rm -r x", "git push --force", "git push -f origin main",
@@ -241,6 +292,15 @@ class Hooks(unittest.TestCase):
         found = list(eval_mine.candidates(say, "s"))
         self.assertEqual([(c["kind"], c["task"]) for c in found], [("corrected", "fix the bug")])
         self.assertEqual(eval_run.scores({"a": [True, True], "b": [True, False], "c": [False, False]}), (2 / 3, 1 / 3))
+        answer = json.dumps({"total_cost_usd": 0.5, "num_turns": 7, "modelUsage": {
+            "m1": {"inputTokens": 10, "outputTokens": 5, "cacheReadInputTokens": 100, "cacheCreationInputTokens": 20},
+            "m2": {"inputTokens": 1, "outputTokens": 2}}})
+        usage = eval_run.usage_of(answer)
+        self.assertEqual((usage["tokens"], usage["output"], usage["cost"], usage["turns"], usage["models"]),
+                         (138, 7, 0.5, 7, ["m1", "m2"]))
+        self.assertIsNone(eval_run.usage_of("timeout"))
+        self.assertEqual(eval_run.summary([(True, usage), (False, None), (True, dict(usage, tokens=62, cost=0.1))]),
+                         (100, 0.3, 7.0))
 
 
 class PublishScan(unittest.TestCase):

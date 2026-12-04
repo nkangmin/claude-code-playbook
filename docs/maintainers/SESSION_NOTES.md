@@ -89,3 +89,12 @@
 - 문서: 14~20 추가(일상 흐름, CLAUDE.md, 병렬, MCP, 리뷰·검증, 세션·인계, 권한·샌드박스), 01~11 예시, README 입구. 검사기 `/Users/me` 허용 + 테스트(20개). 푸시 완료(1a08083까지).
 - 남은 부족: 효과 측정(과제 3개뿐, 가드 영역만), 한국어판 없음, 템플릿이 파이프라인 전용, Windows·compact 훅 미검증, 문서 속 명령·링크 자동 확인 없음, 그림 없음.
 - 다음 후보: 평가 과제를 가드 밖 일반 작업으로 늘리기(실패 시도 출력 보존 옵션도), 문서 명령·링크 확인 CI, 한국어판.
+
+## 2026-12-05 후속 3: 에이전트 구성, 모델 비교, 이름 변경
+- 구조 개편: global→setup, templates/project→agent-pipeline, templates/basic 신설, scripts/publish.py→tools/release.py, 문서 01~20 재번호, 한국어판 docs/ko, 플러그인(starter-kit) + 마켓플레이스, 문서 검사기 tools/check_docs.py와 CI 단계.
+- 에이전트 구성: 작업 크기(쉬움·중간·어려움)와 위험으로 판단하는 규칙 2줄(setup/CLAUDE.*), 검색자(haiku)·구현자(sonnet)·리뷰어(sonnet, 위험 시 opus) 에이전트, `/team`·`/handoff` 스킬, `install.py --agents`. 토큰 절약 규칙 8개는 docs 12.
+- 평가: evals/ 과제 6개(어려운 것 2개 추가). 모델 비교(k=2): haiku·sonnet·opus 모두 pass^2 100%. 시도당 토큰 115.8k·94.6k·101.3k, 비용 $0.007·$0.110·$0.231. 세트가 쉬워 품질 차이를 못 가름. 원자료는 `~/.claude/playbook-evals/models-2026-12-05/`(저장소 밖).
+- `~/.claude` 재설치(`--uninstall` 뒤 `--apply --lang ko --agents`), `--check` → matches this repo. 맨 위 한국어 지침 유지 확인.
+- 저장소 이름: GitHub 설정에서 사용자가 claude-code-starter-kit으로 바꾼 뒤 `git remote set-url origin https://github.com/nkangmin/claude-code-starter-kit`.
+- 커넥터: 실수로 켠 Claude Docs(문서 편집기) 끔. 추천 플러그인(github, plugin-dev, Claude Security, commit-commands, token-usage)은 카드만 띄움, 설치는 사용자 몫.
+- 다음 후보: 모델 차이가 드러나는 더 어려운 평가 과제, 크기 판단 규칙 켜고 끈 비교.

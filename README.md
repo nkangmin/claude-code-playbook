@@ -59,10 +59,10 @@ Read [what it changes](docs/en/13-install.md) first.
 | Folder | What it is |
 |---|---|
 | [setup/](setup) | What `install.py` puts in `~/.claude`: rules (`CLAUDE.en.md`, `CLAUDE.ko.md`) and [hooks](setup/hooks); also the plugin root |
-| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer agents (haiku/sonnet/opus), `/team` and `/handoff` skills |
+| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer agents (haiku/sonnet, opus for risky reviews), `/team` and `/handoff` skills |
 | [templates/agent-pipeline](templates/agent-pipeline) | Multi-agent pipelines: role agents, code veto, JSON handoff, unattended runs |
 | [tools/](tools) | Measure and check: token report, guard replay, session replay, eval runner, docs checker |
-| [evals/](evals) | 4 small coding tasks with hidden tests, for comparing setups |
+| [evals/](evals) | 6 small coding tasks (2 hard) with hidden tests, for comparing setups |
 | [docs/en](docs/en), [docs/ko](docs/ko) | The guide, in English and Korean |
 | [tests/](tests) | Unit tests for all of the above |
 

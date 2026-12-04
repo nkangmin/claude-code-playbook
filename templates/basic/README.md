@@ -8,8 +8,8 @@ Copy into the root of any project (merge with files you already have), then fill
 | `.claude/settings.json` | Edits without asking; secret files cannot be read | [04](../../docs/en/04-permissions-sandbox.md) |
 | `.claude/agents/searcher.md` | haiku, read-only: wide searches, short summary back | [12](../../docs/en/12-model-selection.md) |
 | `.claude/agents/implementer.md` | sonnet: one independent part, its own files, runs its tests | [12](../../docs/en/12-model-selection.md) |
-| `.claude/agents/reviewer.md` | opus, read-only: fresh review of the diff against the spec | [03](../../docs/en/03-review-and-verification.md) |
-| `.claude/skills/team/SKILL.md` | `/team <task>` sizes the task and proposes agents and models before starting | [12](../../docs/en/12-model-selection.md) |
+| `.claude/agents/reviewer.md` | sonnet (opus for risky diffs), read-only: fresh review of the diff against the spec | [03](../../docs/en/03-review-and-verification.md) |
+| `.claude/skills/team/SKILL.md` | `/team <task>` sizes the task, picks the cheapest team, escalates a model tier only on failed tests | [12](../../docs/en/12-model-selection.md) |
 | `.claude/skills/handoff/SKILL.md` | `/handoff` writes SESSION_NOTES.md for the next session | [05](../../docs/en/05-sessions-handoff.md) |
 | `.gitignore` | Keeps secrets and personal files out of git | |
 

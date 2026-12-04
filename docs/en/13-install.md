@@ -60,6 +60,9 @@ Everything in the table of [10](10-token-saving.md). It removes features (bundle
 ## `--stop-gate` (opt-in)
 Adds [playbook_stop.py](../../setup/hooks/playbook_stop.py): when a turn edited code files (not `.md`, `.json` and other notes) and ran no command after the last edit, Claude is asked once to run a check or say what was not verified. It never blocks twice in a row (`stop_hook_active`). Not in the default because it rarely fires (see below) and judges from the log, which can lag.
 
+## `--agents` (opt-in)
+Copies the task-sized team from [templates/basic](../../templates/basic) into `~/.claude` so it works in every project: `agents/searcher.md` (haiku), `agents/implementer.md` (sonnet), `agents/reviewer.md` (sonnet, opus for risky diffs), and the `/team` and `/handoff` skills. Tracked in the manifest like the hooks; `--check` reports edits and `--uninstall` removes them. A project's own agent of the same name wins over these. See [12](12-model-selection.md).
+
 ## Turning hooks off
 Set `PLAYBOOK_DISABLED_HOOKS` to a list of `guard`, `trim`, `nudge`, `compact`, `stop`, or `all`, for example in `settings.json` `env` or your shell: `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. The hook stays installed and exits without doing anything.
 
@@ -70,7 +73,7 @@ Set `PLAYBOOK_DISABLED_HOOKS` to a list of `guard`, `trim`, `nudge`, `compact`, 
 
 **Measure the other hooks** `python3 tools/session_replay.py` replays the same logs through the nudge and Stop hooks and counts compactions (read-only).
 
-**Ready-made eval set** [evals/](../../evals) has 4 small, general tasks (two bug fixes, two features) with hidden tests; a unit test checks each starting project fails its hidden test and the reference solution passes. `python3 tools/eval_run.py evals/tasks.jsonl --run -k 3 --keep failed/` runs them and saves what failed trials did.
+**Ready-made eval set** [evals/](../../evals) has 6 small, general tasks (two bug fixes, two features, two hard ones) with hidden tests; a unit test checks each starting project fails its hidden test and the reference solution passes. `python3 tools/eval_run.py evals/tasks.jsonl --run -k 3 --keep failed/` runs them and saves what failed trials did.
 
 **General baseline (one machine, 2026-12-05)** The 4 tasks in `evals/`, playbook installed, default model, k=3: all 12 trials passed (pass^3 100%) in about 4.5 minutes. They are too easy to tell two setups apart; harder tasks are needed before comparing rules or hooks.
 
