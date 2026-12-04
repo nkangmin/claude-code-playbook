@@ -65,5 +65,14 @@
 - 측정 `global/session_replay.py`(로그 151개): Bash 실패 108번 중 nudge 3번, 503턴 중 Stop 게이트 1번(0.2%), compact 57번(10세션).
 - 평가 세트: `global/eval_mine.py` → `~/.claude/playbook-evals/candidates.jsonl`(저장소 밖) 21개 후보(교정 19, 중단 2, 잡음 섞임). `global/eval_run.py`는 임시 복사본에서 `claude -p`를 k번 돌려 pass@k/pass^k. `--run` 없으면 횟수만 보여줌.
 - 테스트 19개 통과. docs 06, 09, 12, 13 반영.
-- 못 한 것: `~/.claude` 재설치(자동 모드 권한 검사가 막음). 지금 설치본 가드는 저장소보다 오래됨(`--check`로 확인). 직접 `python3 install.py --apply --lang ko` 실행 필요(규칙 블록은 같아서 재설치 불필요).
+- `~/.claude` 재설치: 자동 모드가 막아 사용자가 직접 `--apply --lang ko` 실행. 이후 `--check` → matches this repo.
 - 확인 안 함: 새 훅의 품질 효과, 후보 검토와 `eval_run.py --run` 실제 실행(사용량 소모), Windows에서 새 훅, settings `env`가 훅에 전달되는지(문서 미기재, Bash에선 보임).
+- 사용자 지침: `~/.claude/CLAUDE.md` 맨 위(플레이북 블록 밖)에 "답변은 무조건 한국어로" 추가. 메모리에도 저장.
+- 푸시 실패: 토큰에 `workflow` 권한이 없어 `.github/workflows/test.yml` 변경(2bda096의 --check CI 단계)을 GitHub가 거부. 로컬은 origin/main보다 3커밋 앞섬.
+
+## 다음 세션에서 할 일
+1. 새 세션에서 새 훅이 실제로 도는지 확인: `/hooks` 대신 `~/.claude/settings.json`의 PostToolUseFailure·SessionStart 항목, Bash를 3번 일부러 실패시켜 넛지 문구가 나오는지.
+2. 평가 후보 검토: `~/.claude/playbook-evals/candidates.jsonl` 21개 중 진짜 실패만 골라 `{"id","prompt","dir","check"}` 형식 tasks.jsonl로 만든다(저장소 밖에 둘 것: 대화 내용 포함).
+3. `python3 global/eval_run.py tasks.jsonl --run -k 3`로 pass^k 기준값 측정(사용량 소모, 사용자 확인 후).
+4. 기준값이 생기면 Stop 게이트(`--stop-gate`)·넛지 효과를 켜고 끈 채 비교.
+
