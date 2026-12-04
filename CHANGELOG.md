@@ -2,6 +2,10 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.6.0 (2026-12-05)
+- **`/toolkit` now acts, not only records:** a rule line runs it when a new kind of task starts; it always searches with `npx skills find`, and `pick.py` marks results it may install without asking when `consent.install` is `trusted` (owner in `trusted_owners` or installs >= `min_installs`, default 10000; the audit stays on). It switches task connectors on and others off, suggests registry connectors that are not added yet, and for ML tasks picks Hugging Face models, datasets and Spaces into the profile. If nothing changes it says why for each kind.
+- Tested: `tests/test_toolkit_pick.py` (parsing, trusted and ask policies, plugin copy equal). On one machine it installed python-testing-patterns, git-workflow-and-versioning and doc-coauthoring for repo maintenance.
+
 ## 1.5.0 (2026-12-05)
 - **Compaction cap:** the compaction instructions in `setup/CLAUDE.en.md` and `setup/CLAUDE.ko.md` keep summaries to 400 words, with changed files as paths only (one summary in the kit's own session was about 20k characters).
 - **`install.py --check`** reports `modelSettings.<model>.autoCompactWindow` values, which override the top-level `autoCompactWindow` (a per-model value wins). On one machine every model was set to `"auto"` (about 400K for 1M-context models), so a session grew past 300k tokens before compacting.

@@ -39,7 +39,7 @@ STOP = ("Stop", None, None, HOOKS[5])
 # --agents: task-sized team and skills, copied from templates/basic/.claude (paths relative to ~/.claude)
 TEAM_SOURCE = Path(__file__).resolve().parent / "templates" / "basic" / ".claude"
 TEAM = ["agents/searcher.md", "agents/implementer.md", "agents/reviewer.md", "agents/web-reader.md",
-        "skills/team/SKILL.md", "skills/handoff/SKILL.md", "skills/kit-init/SKILL.md", "skills/hf-models/SKILL.md", "skills/toolkit/SKILL.md"]
+        "skills/team/SKILL.md", "skills/handoff/SKILL.md", "skills/kit-init/SKILL.md", "skills/hf-models/SKILL.md", "skills/toolkit/SKILL.md", "skills/toolkit/pick.py"]
 
 
 def installed_path(root, key):

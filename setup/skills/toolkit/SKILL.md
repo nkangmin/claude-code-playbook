@@ -10,20 +10,23 @@ Every enabled skill, plugin and connector adds its description to every turn, so
 **1. Permissions (once)** Read `~/.claude/toolkit.json`. If it is missing, ask the user these questions in one go and save the answers there:
 - turn installed plugins and skills on or off for each task: `auto` or `ask`
 - turn connectors on or off for each task: `auto` or `ask`
+- install new skills found for a task: `trusted` (install without asking when the owner is in `trusted_owners` or installs >= `min_installs`; ask for the rest) or `ask`
+- Hugging Face per task (`auto` or `ask`): pick models with /hf-models and look up Spaces and datasets
 - always-on items that must never be turned off (offer the current list)
-Installing anything new is never pre-approved: each install is asked separately with its source, stars or installs, and what it can run. Save as `{"consent": {"toggle": "auto|ask", "connectors": "auto|ask"}, "keep": [...], "profiles": {}}`. The user can edit or delete the file at any time.
+Save as `{"consent": {"toggle": "auto|ask", "connectors": "auto|ask", "install": "trusted|ask", "hf": "auto|ask"}, "trusted_owners": ["anthropics", "vercel-labs", "huggingface", "microsoft", "github"], "min_installs": 10000, "keep": [...], "installed": [], "profiles": {}}`. A missing `install` means `ask`. The user can edit or delete the file at any time.
 
 **2. What is on now** `claude plugin list --json` (CLI-installed plugins), `ls ~/.claude/skills ~/.claude/skills-off` (standalone skills; `skills-off` holds the ones turned off), the connector list from this app's connector status tool if there is one (it also lists app servers such as Claude in Chrome and computer use, whose instructions are sent every turn; only the user can switch those off, in the app's settings), and `~/.claude/plugins/synced` (plugins synced from claude.ai; only the user can toggle those, in claude.ai settings). `claude plugin details <name>` shows a plugin's always-on token cost. If reading `~/.claude` is refused, ask the user to allow it rather than planning blind.
 
-**3. What the task needs** Name the kind of task in a few words (for example "Python backend bug", "React UI", "docs", "ML model choice", "security review", "release"). If `profiles` in `toolkit.json` has it, use that list. Otherwise pick from what is installed; for a gap, search with the find-skills skill or the app's plugin directory (`npx skills find <query>` downloads and runs the skills CLI from npm, so ask before the first run), then save the chosen list as a new profile.
+**3. What the task needs** Name the kind of task in a few words (for example "Python backend bug", "React UI", "docs", "ML model choice", "security review", "release"). If `profiles` in `toolkit.json` has it, use that list. Otherwise always search, even when installed items seem enough: run `npx skills find "<query>" </dev/null | python3 ~/.claude/skills/toolkit/pick.py` for 1 to 3 queries (it marks each result `auto` true or false by the saved policy), and check the app's connector registry for the task's services. Keep at most 3 new skills that fit the task, then save the chosen lists (skills, connectors, Hugging Face items) as a new profile.
 
 **4. Plan** Show one short table: item, kind, on → off or off → on, reason, and token cost if known. Never turned off, even with `auto`: items in `keep`, this skill, plugins that carry hooks or security checks (such as this kit's plugin), and skills listed in `~/.claude/playbook-manifest.json` (the installer tracks them). Turning those off needs the user's yes each time.
 
-**5. Apply** with the saved permission (`auto` applies now; `ask` waits for a yes):
+**5. Apply** with the saved permission (`auto` and `trusted` apply now; `ask` waits for a yes). Doing nothing is not a result: if nothing changed, say why for each kind (skills, connectors, Hugging Face).
 - plugin: `claude plugin enable|disable <name>` (applies from the next session)
 - standalone skill: move its folder between `~/.claude/skills/` and `~/.claude/skills-off/` (applies from the next session)
-- connector: this app's connector switch where available; otherwise tell the user to use `/mcp`
+- connector: turn task connectors on and others off with this app's connector switch where available; otherwise tell the user to use `/mcp`. A connector not yet added (found in the registry) needs the user's sign-in: show the suggest card or name it
+- Hugging Face (ML tasks, with `hf` consent): run /hf-models for up to 3 models, and search Spaces and datasets with the Hugging Face connector (or the public API); list them with license, size and link in the profile. Downloading weights or duplicating a Space still states the size or cost and waits for a yes
 - synced claude.ai plugin, or anything that needs a sign-in: tell the user exactly what to switch, and where
-- new install: ask first, then `npx skills add <owner/repo> -s <skill> -g -a claude-code` without `-y` or `--bypass-audit`, read its SKILL.md and report what it does
+- new skill: `auto` true installs now, otherwise ask first; then `npx skills add <owner/repo> -s <skill> -g -a claude-code </dev/null` without `-y` or `--bypass-audit` (the audit stays on; if it fails or asks, stop and ask the user), read its SKILL.md and report what it does and what it can run. Add the installed skill names to the `installed` list in `toolkit.json` so later tasks can turn them off
 
 **6. Report** what changed, what waits for the next session or for the user, and the profile saved. Never change permission modes, hooks or security settings here.
