@@ -45,6 +45,16 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/playbook_context.py\""
+          }
+        ]
+      }
     ]
   }
 }

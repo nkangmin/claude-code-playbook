@@ -115,3 +115,10 @@
 - 읽기 가드 훅(20KB 넘는 범위 없는 Read 거부): 재생 추정 7.3%, 작은 시험 150k/194k vs 191k/262k(각 2회).
 - web-reader 에이전트(sonnet), 규칙 한 줄. 이 앱에선 2.4%.
 - tools/output_replay.py 추가. 남은 일: 전체 켬/끔 실행(사용자 승인), GitHub 이름 변경 등.
+
+## 2026-12-05 후속 6: 1.3.0 컨텍스트 훅, 1.4.0 도구 관리
+- 켬/끔 A/B 완료(9과제×3회, Sonnet): 킷 27/27, 바닐라 24/27(hard-expression-eval 0/3). 토큰 −24%, 비용 −11%. 원자료 ~/.claude/playbook-evals/onoff-2026-12-05. 실행 중 find-skills 설치로 일부 오염.
+- UserPromptSubmit 컨텍스트 훅(100k부터 50k마다 한 줄). 리뷰 후: 0-usage 응답 무시, 잘못된 환경값 기본값, 빈 session_id 건너뜀, 상태 파일은 ~/.claude/playbook-state.
+- /hf-models(trust_remote_code는 승인 후만, 받을 포맷만 크기 합산), /toolkit(작업별 켜고 끄기, 동의는 ~/.claude/toolkit.json, 훅·보안 플러그인·설치 관리 스킬은 auto여도 안 끔).
+- 사용자 동의: toggle auto, connectors auto, keep = find-skills, 키트 스킬, Hugging Face, GitHub.
+- 남은 일: /toolkit 실제 작업에서 한 번 돌려 보기, 저장소 이름 변경·토픽·태그·awesome 등록(사용자).

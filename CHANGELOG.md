@@ -2,6 +2,16 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.4.0 (2026-12-05)
+- **`/hf-models`** (template, plugin and `install.py --agents`): finds, compares (up to 5 models: params, license, gated, downloads, updated) and gives loading code for Hugging Face Hub models. Uses Hugging Face MCP tools if connected, else the public API with curl; never asks for HF_TOKEN in chat; states the download size and waits for OK before downloading weights. Tested (sonnet, plugin, user settings off): "Korean sentiment, under 500M, commercial use" gave 5 candidates, dropped CC-BY-NC and no-license models with reasons, downloaded no weights; 18 turns, $0.35.
+- **`/toolkit`** (template, plugin and `install.py --agents`): at the start of a task turns on the skills, plugins and connectors it needs and turns off the rest, within permissions asked once and saved in `~/.claude/toolkit.json` (toggle and connectors `auto` or `ask`, keep list, profiles per task kind). New installs are always asked one by one (no `-y`, no `--bypass-audit`). Not yet tested end to end.
+- **Docs:** finding skills with `find-skills` and the `skills` CLI (audit on, read SKILL.md first, Node without admin rights) recommended skills and per-task tools in 08; recommended connectors in 07.
+
+## 1.3.0 (2026-12-05)
+- **Context note hook** (`UserPromptSubmit`): above 100k context tokens, and again at every 50k more, adds one line with the size, that every turn rereads it, and `/handoff` then `/clear` for a different task, otherwise bulky writes to a subagent and short command output. Silent below 100k; levels reset after `/clear` or compaction; `PLAYBOOK_CONTEXT_FIRST`, `PLAYBOOK_CONTEXT_STEP`, and `context` in `PLAYBOOK_DISABLED_HOOKS`.
+- **Rule line:** edit with the shortest unique anchor, give long writes (docs, many files) to a subagent, cap command output, suggest `/handoff` then `/clear` when an unrelated task starts.
+- **Measured** (one machine, main-session logs): in the kit's own long session, 40.5% of context since the last compaction was the assistant's own Bash command text and 21.5% their output; across 156 sessions, Bash/Write/Edit inputs over 2,000 characters were 17.0% of logged characters, input above 100k tokens was 64.1% of input tokens, and the hook would have spoken on 89 of 606 prompts (14.7%).
+
 ## 1.2.0 (2026-12-05)
 - **Read guard hook:** stops a Read of a text file over 20 KB without offset or limit and asks for a search and a range; `limit` reads it whole on purpose. Replay estimate 7.3% of tool-result characters on one machine; in a small test 150k and 194k tokens with it, 191k and 262k without.
 - **web-reader agent** (sonnet): web pages come back as an answer of at most 10 lines with sources; one rule line points web reading at it.

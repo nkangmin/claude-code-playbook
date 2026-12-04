@@ -252,6 +252,41 @@ class OutputReplay(unittest.TestCase):
         self.assertEqual((read_cut, web_cut), (56000, 3500))
 
 
+class ContextNote(unittest.TestCase):
+    def test_levels_and_transcript(self):
+        sys.path.insert(0, str(ROOT / "setup" / "hooks"))
+        import playbook_context as c
+        self.assertEqual(c.note(99999, 0), (None, 0))
+        text, level = c.note(120000, 0)
+        self.assertIn("120k", text)
+        self.assertEqual(level, 100000)
+        self.assertEqual(c.note(149999, 100000), (None, 100000))
+        self.assertEqual(c.note(151000, 100000)[1], 150000)
+        self.assertEqual(c.note(5000, 150000), (None, 0))  # after /clear it starts over
+        lines = [json.dumps({"message": {"usage": {"input_tokens": n}}}) for n in (130000, 0)]
+        self.assertEqual(c.context_tokens(lines), 130000)  # a 0-usage reply after an error is skipped
+        usage = lambda n, side=False: json.dumps({"isSidechain": side, "message": {"usage": {
+            "input_tokens": 1, "cache_read_input_tokens": n, "cache_creation_input_tokens": 9}}})
+        self.assertEqual(c.context_tokens([usage(100), "garbage \"usage\"", usage(500), usage(9000, True)]), 510)
+
+    def test_hook_speaks_once_per_level(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        transcript = folder / "t.jsonl"
+        transcript.write_text(json.dumps({"message": {"usage": {"input_tokens": 130000}}}) + "\n")
+        session = "test-" + "".join(c for c in folder.name if c.isalnum())  # the hook keeps only these
+        payload = json.dumps({"transcript_path": str(transcript), "session_id": session})
+        run = lambda env=None: subprocess.run([sys.executable, str(ROOT / "setup" / "hooks" / "playbook_context.py")],
+                                              input=payload, capture_output=True, text=True,
+                                              env=dict(os.environ, PLAYBOOK_STATE_DIR=str(folder), **(env or {}))).stdout
+        first = json.loads(run())["hookSpecificOutput"]
+        self.assertEqual(first["hookEventName"], "UserPromptSubmit")
+        self.assertIn("/handoff", first["additionalContext"])
+        self.assertEqual(run(), "")
+        self.assertEqual(run({"PLAYBOOK_DISABLED_HOOKS": "context"}), "")
+        self.assertTrue((folder / ("context-" + session)).exists())
+
+
 class GuardCorpus(unittest.TestCase):
     """tests/guard_corpus.jsonl: risky forms that must ask, known misses that must stay listed, safe commands that must not ask."""
     def test_corpus(self):

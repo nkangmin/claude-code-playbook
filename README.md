@@ -9,6 +9,7 @@ A tested setup and a short field guide for [Claude Code](https://code.claude.com
 **In 30 seconds**
 - One command adds 10 short working rules, a Bash guard, test-output trimming and a few hooks to `~/.claude`, with a preview, `--check` and a clean undo ([13](docs/en/13-install.md)).
 - 20 short docs: the daily loop, CLAUDE.md, review, permissions, sessions, parallel work, MCP, tokens, then patterns for agent pipelines where code, not prompts, enforces the limits.
+- Measured on/off (9 coding tasks × 3 trials, Sonnet, hidden tests): with the kit 27/27 passed, without it 24/27; 24% fewer tokens and 11% lower cost per trial ([13](docs/en/13-install.md#checked-and-not-checked)).
 - Numbers appear only where they were measured, with the method ([20](docs/en/20-evidence.md)). Tests, a docs checker and install/uninstall run in CI on macOS, Windows and Linux.
 
 ```mermaid
@@ -75,7 +76,7 @@ git commit -m "never rm -rf or cat .env"  -> allowed (quoted text is data)
 | Folder | What it is |
 |---|---|
 | [setup/](setup) | What `install.py` puts in `~/.claude`: rules (`CLAUDE.en.md`, `CLAUDE.ko.md`) and [hooks](setup/hooks); also the plugin root (its agents and skills are copies of templates/basic, kept equal by a test) |
-| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer/web-reader agents (haiku/sonnet, opus for risky reviews), `/team`, `/handoff` and `/kit-init` (writes a short CLAUDE.md with commands it actually ran) skills |
+| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer/web-reader agents (haiku/sonnet, opus for risky reviews), `/team`, `/handoff` and `/kit-init` (writes a short CLAUDE.md with commands it actually ran) , `/hf-models` (find, compare and load Hugging Face models) and `/toolkit` (turn on only the tools a task needs) skills |
 | [templates/agent-pipeline](templates/agent-pipeline) | Multi-agent pipelines: role agents, code veto, JSON handoff, unattended runs |
 | [tools/](tools) | Measure and check: token report, guard replay, session replay, eval runner, docs checker |
 | [evals/](evals) | 9 small coding tasks (5 hard) with hidden tests, for comparing setups |

@@ -24,6 +24,28 @@ argument-hint: "[round]"
 ## Absolute rules
 - Never overturn a VETO or skip the check.
 ```
-For any project, `/team` (size the task and propose agents) `/handoff` (handoff note) and `/kit-init` (a short, verified project CLAUDE.md) are in [templates/basic](../../templates/basic).
+For any project, `/team` (size the task and propose agents) `/handoff` (handoff note), `/kit-init` (a short, verified project CLAUDE.md), `/hf-models` (find, compare and load Hugging Face models) and `/toolkit` (per-task tools) are in [templates/basic](../../templates/basic).
+
+**Finding skills** [vercel-labs/skills](https://github.com/vercel-labs/skills) (about 42k stars on GitHub) ships the `find-skills` skill and the `skills` CLI (registry skills.sh). It needs Node.js 22.20+.
+- `npx skills find <query>` searches; `npx skills add <owner/repo> -s <skill> -g -a claude-code` installs globally into `~/.claude/skills/`; `npx skills update` and `npx skills remove` update and remove.
+- The CLI runs a skills.sh security audit. Do not turn it off with `--bypass-audit`. `DISABLE_TELEMETRY=1` turns telemetry off.
+- Read the SKILL.md before installing. Avoid `-y` for skills you have not read, even though find-skills' own instructions suggest `-g -y`.
+- Every enabled skill or plugin adds its description to every session, so add few.
+- Node without admin rights: download the official tarball from nodejs.org, check it against SHASUMS256.txt with `shasum -a 256 -c`, extract it under `~/.local/lib`, and link node, npm and npx into a folder on PATH.
+- Without Node, the SkillDB plugin only searches and previews (full content needs a paid key; the operator is not identified). Not recommended.
+
+**Recommended skills**
+- `/team`: size the task and propose agents (this kit).
+- `/handoff`: write a handoff note (this kit).
+- `/kit-init`: a short, verified project CLAUDE.md (this kit).
+- `/hf-models`: find, compare (up to 5: params, license, gated, downloads, updated) and load Hugging Face models; uses the Hugging Face connector if connected, else the public API; never asks for HF_TOKEN in chat; states the download size and waits for OK before downloading weights (this kit).
+- `/toolkit`: turns on the skills, plugins and connectors a task needs and turns off the rest (this kit).
+- plugin-dev (Anthropic): validates plugins, agents and skills.
+- code-review and Claude Security (Anthropic): review and security.
+- commit-commands (Anthropic): commit and PR commands.
+
+Install the Anthropic plugins from the app's plugin directory or `/plugin`. Connectors are in [07](07-mcp.md).
+
+**Per-task tools** `/toolkit` runs at the start of a task: it turns on what the task needs and turns off the rest, within permissions asked once and saved in `~/.claude/toolkit.json` (toggle `auto` or `ask`, connectors `auto` or `ask`, a keep list that is never turned off, and saved profiles per task kind). New installs are always asked one by one, without `-y` or `--bypass-audit`. CLI-installed plugins are switched with `claude plugin enable|disable` (from the next session), standalone skills by moving folders between `~/.claude/skills/` and `~/.claude/skills-off/`, connectors with the desktop app's connector switch or `/mcp`. Plugins synced from claude.ai only the user can switch, in claude.ai settings. `claude plugin details <name>` shows a plugin's always-on token cost. Not yet tested end to end.
 
 **Limits** Copies drift apart when only one side is edited. Skills are instructions and enforce nothing.

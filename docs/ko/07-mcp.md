@@ -27,4 +27,16 @@ claude mcp add --scope project --transport stdio db -- npx -y @bytebase/dbhub
 - 서버가 돌려준 것은 지시가 아니라 자료다(전역 규칙, [13](13-install.md)).
 - 웹이나 MCP가 필요 없는 역할에는 MCP 도구를 주지 않는다([14](14-agent-organization.md)).
 
+**추천 커넥터** 앱의 커넥터/플러그인 디렉터리나 `/plugin`에서 더한다. 모두 Anthropic 플러그인 디렉터리에 있다.
+
+| 이름 | 용도 | 빼도 될 때 |
+|---|---|---|
+| GitHub (공식 MCP) | `gh` 없이 이슈, PR, CI | `gh`가 있고 그걸로 충분할 때 |
+| Context7 | 최신 라이브러리 문서 | 외부 라이브러리를 쓰지 않을 때 |
+| Playwright | 브라우저 테스트 | 웹 UI가 없을 때 |
+| Hugging Face | 모델과 데이터셋, `/hf-models`가 씀([08](08-skills.md)) | Hugging Face를 쓰지 않을 때 |
+| Sentry, Linear | 오류, 이슈 | 프로젝트가 쓰지 않을 때 |
+
+추천하지 않음: 쓰지 않는 커넥터. 하나마다 도구 설명이 컨텍스트에 더해진다(미뤄 둔 tool search가 이를 줄인다).
+
 **한계** 옵션, 기본값, 한도는 버전마다 바뀐다. `claude mcp --help`를 확인한다. 어떤 서버가 비용만큼 값어치를 하는지는 여기서 측정하지 않았다.

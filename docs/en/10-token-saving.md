@@ -15,6 +15,13 @@ It prints daily calls, input and output tokens from `~/.claude/projects/`, with 
 
 **Estimate, not measured:** replaying past logs with a 200k window gave about 70% fewer input tokens. It leaves out the cost of compaction itself, and usage limits do not fall in the same proportion.
 
+**Long sessions** (2026-12-05, one machine, main-session logs)
+- Every turn rereads the whole context. In this kit's own long session, 40.5% of context since the last compaction was the assistant's own Bash command text (long heredoc edits) and 21.5% their output.
+- Across 156 past main sessions, Bash/Write/Edit inputs over 2,000 characters were 17.0% of all logged characters, and the part of each call's input above 100k tokens was 64.1% of all input tokens.
+- The context note hook ([13](13-install.md)): above 100k context tokens, and again at every 50k more, it adds one line before Claude reads the prompt with the size, a reminder that every turn rereads it, and a suggestion to run `/handoff` then `/clear` if the prompt starts a different task, otherwise to give bulky writes to a subagent and keep command output short. Silent below 100k; levels reset after `/clear` or compaction.
+- Replayed on the same logs it would have spoken on 89 of 606 prompts (14.7%); 17 sessions reached 100k. A resumed headless session with the threshold lowered to 1000 received "Context is about 31k tokens...".
+- One rule line matches it: edit with the shortest unique anchor, give long writes (docs, many files) to a subagent, cap command output, and suggest `/handoff` then `/clear` when an unrelated task starts.
+
 **Large tool output** (2026-12-05, one machine, [output_replay.py](../../tools/output_replay.py) on main-session logs; subagent logs left out)
 - Where it goes: Bash 44.5%, MCP 30.6% (mostly browser tools), Read 15.1%, WebSearch 4.0% of tool-result characters.
 - Claude Code already saves a Bash output to a file and shows a 2 KB preview once it passes a limit (tested: 11.9 KB came inline, 15.4 KB as a preview; `BASH_MAX_OUTPUT_LENGTH`, documented, lowers it: at 6000, 6.4 KB came as a preview). So the kit does not wrap Bash commands; `--lean` sets `bashOutputMaxChars: 15000`.
