@@ -1,6 +1,6 @@
 # 세션 기록 — 2026-12-04 GitHub README 반영
 
-다음 세션 인계용. 플레이북 본문이 아니므로 커밋하지 않았다(필요 없으면 지운다).
+다음 세션 인계용. 플레이북 본문은 아니다(필요 없으면 지운다).
 
 ## 요청
 1. 스타 많은 Claude Code 저장소 README를 읽고 이 플레이북에 맞는 것을 적용.
@@ -36,6 +36,14 @@
 - Stop 검증 훅(gstack 42/66): 대화 기록으로 "검증했는지" 판정이 부정확할 수 있어 규칙으로 유지.
 - 압축 후 규칙 재주입(superpowers), 반박 에이전트(cloudflare), keep-or-discard 루프(autoresearch), `install.py --check`, `PLAYBOOK_DISABLED_HOOKS`: 측정 근거 없음. 다음 후보.
 
+## 2026-12-04 후속: 가드 오탐 줄이기 (커밋 a260fad)
+- `playbook_guard.py`: 따옴표 안 글자·heredoc 본문·`#` 주석은 검사에서 뺀다. 단 명령에 `bash`/`sh`/`zsh`/`eval`/`ssh`/`trap`/`xargs`/`source`/`pwsh`/`cmd`/`iex` 또는 `-c`가 있으면 원문 그대로 검사. `$(`·백틱이 든 큰따옴표는 남긴다.
+- 지우는 대상이 모두 `/tmp/`, `/private/tmp/`, `/var/folders/`, `$TMPDIR/` 아래인 평범한 `rm -r`은 묻지 않는다(`/tmp` 자체, `/tmp/*`, `..`, 변수 경로, `$(...)` 안의 rm은 계속 묻는다).
+- `guard_replay.py`가 `check()`를 쓰도록 바꿔 훅과 결과가 같다.
+- 테스트 12개 통과. 재생(같은 1,669개): 53개(3.18%) → 37개(2.22%). docs/12에 반영.
+- 남은 물음: 변수·프로젝트 폴더 `rm -rf`(실제 위험), `python3 -c`·`bash`가 섞인 명령 속 글자(실행 코드와 구분이 어려워 일부러 유지).
+- `~/.claude` 재설치 완료: `--uninstall` 후 `--apply --lang ko`. lean 값은 원래 settings.json에 직접 있던 것이라 manifest 밖(`--lean` 미리보기도 차이 없음). 설치본 가드가 저장소와 같음을 확인.
+
 ## 남은 일
-- 설치된 `~/.claude`에 반영하려면 재설치: `python3 install.py --uninstall` 후 `python3 install.py --apply` (`--lean`, `--lang ko` 등 이전 옵션 그대로).
-- 가드 오탐 줄이기 검토: heredoc·따옴표 안 글자 무시, 임시 폴더 `rm -rf`는 묻지 않기 등. `guard_replay.py`로 전후 비교.
+- 다음 후보(측정 근거 먼저): 압축 후 규칙 재주입, `install.py --check`, `PLAYBOOK_DISABLED_HOOKS`.
+- 확인 안 함: Windows Git Bash에서 새 가드 동작, 새 규칙의 품질 효과.
