@@ -12,7 +12,9 @@ Techniques that were actually applied while building a multi-agent paper-trading
 **Find what you need**
 | Problem | Read |
 |---|---|
-| Claude builds the wrong thing or says "done" too early | [14](docs/14-daily-workflow.md) |
+| Claude builds the wrong thing or says "done" too early | [14](docs/14-daily-workflow.md), [18](docs/18-review-and-verification.md) |
+| Too many permission prompts, or worried about what runs unattended | [20](docs/20-permissions-sandbox.md) |
+| Losing work between sessions, or one session got too long | [19](docs/19-sessions-handoff.md) |
 | Rules in CLAUDE.md get ignored, or the file keeps growing | [15](docs/15-writing-claude-md.md), [05](docs/05-hook-guard.md) |
 | Hitting usage limits or long sessions get slow | [06](docs/06-token-saving.md) |
 | A dangerous command ran, or might | [05](docs/05-hook-guard.md), [12](docs/12-global-setup.md) |
@@ -20,7 +22,7 @@ Techniques that were actually applied while building a multi-agent paper-trading
 | Connecting a database, tracker or browser | [17](docs/17-mcp.md) |
 | Building a pipeline of agents that must not overrule hard limits | [01](docs/01-organization.md) → [04](docs/04-code-first.md), [11](docs/11-operations.md) |
 
-**Reading order** New to Claude Code: 14, 15, 12, 06. Building agents: 01–05, then 07–11. Skeptical of a claim: 13.
+**Reading order** New to Claude Code: 14, 15, 18, 20, 12, 06. Building agents: 01–05, then 07–11. Skeptical of a claim: 13.
 
 ## Quick start (user-wide setup)
 macOS and Windows (Claude Code itself not yet run on Windows); needs Python 3, git and [Claude Code](https://code.claude.com/docs/en/setup) (this repository does not install it). On Windows, type `py` where you see `python3`.
@@ -83,6 +85,9 @@ Read [what it changes](docs/12-global-setup.md) before installing.
 | 15 | [Writing CLAUDE.md](docs/15-writing-claude-md.md) |
 | 16 | [Working in parallel](docs/16-parallel-work.md) |
 | 17 | [MCP servers: when and how](docs/17-mcp.md) |
+| 18 | [Review and verification](docs/18-review-and-verification.md) |
+| 19 | [Sessions: resume, fork and hand off](docs/19-sessions-handoff.md) |
+| 20 | [Permission modes, auto mode and sandbox](docs/20-permissions-sandbox.md) |
 
 ## Using the templates
 - Copy what is in `templates/project/` to the root of a new project and fill in the `<...>` placeholders. Merge with existing files instead of overwriting them.

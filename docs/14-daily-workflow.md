@@ -24,6 +24,12 @@ After the change, run `pytest tests/test_login.py` and show me the output.
 - Long session, new topic: `/clear`. Same topic but the context is full: `/compact keep the API changes and the test commands` (say what to keep). The installer's compact rules and `SessionStart` hook do the same automatically ([09](09-memory.md)).
 - `/context` shows what fills the window; `/context all` also lists loaded memory files.
 
+**Habits you can drop** (from the official [best practices](https://code.claude.com/docs/en/best-practices))
+- "IMPORTANT" or capitals on a rule: plain wording works; a rule that must hold goes in a hook ([15](15-writing-claude-md.md)).
+- "think harder", "be thorough": set the effort level instead.
+- "keep going until done, don't be lazy": say `continue` when a run stops short; use a `Stop` hook for a real finish line ([18](18-review-and-verification.md)).
+- A subagent "for a better answer": it is not smarter; it helps for parallel work and fresh review, and costs tokens.
+
 **Checkpoints** ([checkpointing](https://code.claude.com/docs/en/checkpointing))
 - Every prompt makes one. `/rewind` (or `Esc` twice on an empty prompt) restores code, conversation or both, or summarizes from a point.
 - Not restored: files changed by Bash commands (that Claude had not already edited), subagent edits, symlinked files. Snapshots keep the 100 most recent per session and are swept about 30 days later (`cleanupPeriodDays`).

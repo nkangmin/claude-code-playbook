@@ -10,6 +10,8 @@
 - Long runs: write progress to a file and commit at each step, so the next run (or a supervisor script that restarts it) starts from there.
 - If there is a web control screen, always allow only actions that reduce risk, and put no risk-increasing approvals on it.
 
+**Recurring runs** ([scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks)) Inside an open session, `/loop 5m check the deploy` repeats a prompt at a fixed interval, and `/loop check the deploy` lets Claude pick the interval. These live only in that session and expire after 30 days. For runs that must survive a closed laptop, use cloud scheduled tasks, Desktop scheduled tasks, GitHub Actions or cron calling `run_headless.py`, with the same limits as above.
+
 **Work log** ([worklog.py](../templates/project/scripts/worklog.py)) One line at start and end. `--test` runs the tests and records the result. No secrets.
 
 **Safe publishing** ([publish.py](../templates/project/scripts/publish.py)) Test → commit → scan the **entire history** (including deleted files) and authors → push. On a hit, it reports only the file and rule, never the value.

@@ -29,6 +29,11 @@ Read in November 2026. "Abstract only" means numbers and limits come from the ab
 | [Common workflows](https://code.claude.com/docs/en/common-workflows) | Plan mode, `--worktree` and `.worktreeinclude` ([14](14-daily-workflow.md), [16](16-parallel-work.md)); read December 2026 |
 | [Checkpointing](https://code.claude.com/docs/en/checkpointing) | What `/rewind` restores and what it does not ([14](14-daily-workflow.md)); read December 2026 |
 | [MCP](https://code.claude.com/docs/en/mcp) | `claude mcp add`, scopes, `${VAR}` in `.mcp.json`, output limits, tool search ([17](17-mcp.md)); partly read, December 2026 |
+| [Permission modes](https://code.claude.com/docs/en/permission-modes) | Mode table, deny rules in every mode, auto-mode pauses ([20](20-permissions-sandbox.md)); partly read, December 2026 |
+| [Sandboxing](https://code.claude.com/docs/en/sandboxing) (again) | What the sandbox covers and does not, platforms ([20](20-permissions-sandbox.md)); partly read, December 2026 |
+| [Sessions](https://code.claude.com/docs/en/sessions) | Resume, fork, names, transcript retention ([19](19-sessions-handoff.md)); read December 2026 |
+| [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks) | `/loop`, 30-day expiry, durable options ([11](11-operations.md)); read December 2026 |
+| Best practices (again) | Who-decides table, "Instead of / Try" prompts, `Stop` hook example, habits to drop ([14](14-daily-workflow.md), [18](18-review-and-verification.md)); December 2026 |
 | [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) | A separate skeptical evaluator ([03](03-code-veto.md)) |
 | [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | Progress file and git between sessions ([11](11-operations.md)) |
 | [Multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | 90.2% better at about 15× tokens ([01](01-organization.md)) |
