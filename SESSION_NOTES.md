@@ -1,0 +1,41 @@
+# 세션 기록 — 2026-12-04 GitHub README 반영
+
+다음 세션 인계용. 플레이북 본문이 아니므로 커밋하지 않았다(필요 없으면 지운다).
+
+## 요청
+1. 스타 많은 Claude Code 저장소 README를 읽고 이 플레이북에 맞는 것을 적용.
+2. 범위 확대: 클로드 코드·에이전트 저장소를 스타·npm 다운로드·추천 순으로 모아 README 전부 읽고 적용.
+
+제약: 표준 라이브러리만, 규칙은 적게, en/ko 병렬 유지, 효과 숫자는 측정한 것만, 출처는 docs/13.
+
+## 읽은 것 (38개)
+- 1라운드: karpathy-skills, ponytail, rtk, gstack, caveman, headroom, claude-code-best-practice 외 목차만 본 ECC, agent-skills, claude-mem, codegraph, graphify, awesome-claude-skills, awesome-claude-code, learn-claude-code, ruflo.
+- 2라운드: superpowers, anthropics/skills, claude-code, claude-code-action, claude-agent-sdk-python, opencode, codex, gemini-cli, cline, OpenHands, security-audit-skill, context7, playwright-mcp, ccusage, claude-code-router, deer-flow, oh-my-openagent, agency-agents, pi, autoresearch, task-master, gsd-core (+ 1라운드 목차만 본 것 정독).
+- npm 월간 다운로드(참고): codex 116.8M, claude-agent-sdk 85.2M, claude-code 70.6M, playwright/mcp 45.3M, ccusage 1.01M, claude-mem 583k.
+- 이 기기에는 `gh`가 없어 GitHub REST API를 curl로 썼다.
+
+## 바꾼 것
+| 파일 | 내용 | 출처 |
+|---|---|---|
+| global/CLAUDE.en.md, CLAUDE.ko.md | "변경은 최소로" 1줄, "분기·파싱·돈·보안 로직엔 작은 테스트" 1줄 | karpathy-skills, ponytail |
+| global/hooks/playbook_trim_tests.py | 잘린 테스트 출력의 전체 로그를 임시 파일에 남기고 경로 표시 | rtk |
+| global/hooks/playbook_guard.py | `git checkout -- / .`, `git restore`(--staged 제외), `find -exec rm`에 물음 | ECC |
+| global/guard_replay.py (신규) | 과거 Bash 명령을 가드에 재생해 오탐률 측정 | gstack |
+| global/token_report.py | 캐시 쓰기/읽기 열 분리 | caveman, ccusage |
+| tests/test_install.py | trim 래퍼, 새 가드 패턴 테스트 | — |
+| docs/06, 09, 12, 13 | 습관, 미적용 목록과 이유, 가드 재생 결과, 출처 표, 절감 주장 읽는 법 | — |
+
+## 검증
+- `python3 -m unittest discover -s tests` → 11개 통과.
+- trim 래퍼: 150줄 실패 시 종료 코드 1 유지 + 경로 출력, 5줄이면 경로 없음.
+- 가드 재생(이 기기): 서로 다른 명령 1,614개 중 40개(2.48%) 물음. 대부분 실제 `rm -rf`(임시 폴더 다수), 약 4개는 grep/heredoc 글자에 걸린 오탐.
+- 확인 안 함: 새 규칙의 품질 효과, Windows Git Bash에서 `mktemp`, 저장소들의 숫자 재현.
+
+## 적용하지 않은 것 (이유)
+- claude-mem, codegraph, graphify, context7, claude-code-router, headroom, rtk 프록시: Node·데몬·외부 서비스·키 필요.
+- Stop 검증 훅(gstack 42/66): 대화 기록으로 "검증했는지" 판정이 부정확할 수 있어 규칙으로 유지.
+- 압축 후 규칙 재주입(superpowers), 반박 에이전트(cloudflare), keep-or-discard 루프(autoresearch), `install.py --check`, `PLAYBOOK_DISABLED_HOOKS`: 측정 근거 없음. 다음 후보.
+
+## 남은 일
+- 설치된 `~/.claude`에 반영하려면 재설치: `python3 install.py --uninstall` 후 `python3 install.py --apply` (`--lean`, `--lang ko` 등 이전 옵션 그대로).
+- 가드 오탐 줄이기 검토: heredoc·따옴표 안 글자 무시, 임시 폴더 `rm -rf`는 묻지 않기 등. `guard_replay.py`로 전후 비교.
