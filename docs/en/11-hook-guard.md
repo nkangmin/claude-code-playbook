@@ -24,4 +24,4 @@ It should print `2`.
 
 **Canaries** A fake secret file that nothing should read shows when something tries. In Anthropic's sandbox-escape evaluation (1,700+ scenarios), honeytokens would have stopped about 93% of escapes, with no false positives.
 
-**Limits** Only `Bash` is inspected, and a regex can be bypassed with a rewritten command. Treat it as a guard against mistakes, not a security boundary, and combine it with file permissions, sandboxing and deny rules. The template's `.env` rule is broad and may give false positives.
+**Limits** Only `Bash` is inspected, and a regex can be bypassed with a rewritten command: on the kit's [bypass corpus](../../tests/guard_corpus.jsonl) it asks on 68 of 80 risky forms, and the 12 misses are listed. Treat it as a guard against mistakes, not a security boundary, and combine it with file permissions, sandboxing and deny rules. The template's `.env` rule is broad and may give false positives.

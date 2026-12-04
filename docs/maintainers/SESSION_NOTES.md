@@ -98,3 +98,12 @@
 - 저장소 이름: GitHub 설정에서 사용자가 claude-code-starter-kit으로 바꾼 뒤 `git remote set-url origin https://github.com/nkangmin/claude-code-starter-kit`.
 - 커넥터: 실수로 켠 Claude Docs(문서 편집기) 끔. 추천 플러그인(github, plugin-dev, Claude Security, commit-commands, token-usage)은 카드만 띄움, 설치는 사용자 몫.
 - 다음 후보: 모델 차이가 드러나는 더 어려운 평가 과제, 크기 판단 규칙 켜고 끈 비교.
+
+## 2026-12-05 후속 4: 1.1.0 (플러그인, 가드, /kit-init, 평가)
+- 사용자 요청: "GitHub에서 제일 뛰어나려면" 스스로 판단해 적용. 순서 B→C→E→A→D로 합의.
+- B 플러그인: setup/agents, setup/skills에 templates/basic 복사본(동일성 테스트). `--plugin-dir setup` headless에서 starter-kit:searcher/implementer/reviewer와 team이 보임(handoff는 사용자 전용).
+- C 가드: 새 패턴, 따옴표 한 번에 해석, EXECUTES_TEXT를 걸러낸 글에서 검색. opus 리뷰가 초안의 회귀 8개를 찾아 모두 고침(명령 치환 안 따옴표, 따옴표 속 인터프리터, force push 경계). 실제 명령 2,331개 오탐 5.53%→3.73%. tests/guard_corpus.jsonl: 위험 80개 중 68개 묻기, 놓침 12개 이유와 기록, 평소 명령 25개 0건.
+- E `/kit-init`: 샘플 프로젝트에서 6줄 CLAUDE.md, 테스트 실제 실행. headless에서 프롬프트는 `--allowedTools`보다 앞에 둬야 함(아니면 값으로 읽힘).
+- A: 과제 3개 추가(semver, money, inventory, 총 9개). haiku 1회 파일럿 모두 통과 → 통과율 천장, 토큰·비용 비교로 전환. `eval_run.py --vanilla`(`--setting-sources project,local`)로 켬/끔 비교 준비, 끔에서 사용자 규칙·가드가 빠지는 것 확인. 전체 켬/끔 실행은 사용자 승인 대기(사용량 소모).
+- D: CHANGELOG.md, docs/maintainers/LISTING.md(설명, topics, awesome 목록 문안), README 실제 화면.
+- 남은 일: 켬/끔 전체 실행(승인 후), GitHub 이름 변경·topics·태그 v1.1.0·목록 제출(사용자), 더 어려운 과제(실제 실패에서).

@@ -24,6 +24,6 @@ argument-hint: "[round]"
 ## Absolute rules
 - Never overturn a VETO or skip the check.
 ```
-For any project, `/team` (size the task and propose agents) and `/handoff` (handoff note) are in [templates/basic](../../templates/basic).
+For any project, `/team` (size the task and propose agents) `/handoff` (handoff note) and `/kit-init` (a short, verified project CLAUDE.md) are in [templates/basic](../../templates/basic).
 
 **Limits** Copies drift apart when only one side is edited. Skills are instructions and enforce nothing.

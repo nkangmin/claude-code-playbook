@@ -11,18 +11,26 @@ import sys
 
 ASK = [
     (r"\brm\s+(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\b", "recursive delete"),
-    (r"\bgit\s+push\b[^;&|]*\s(--force(-with-lease)?|-f)\b", "force push"),
-    (r"\bgit\s+reset\b[^;&|]*--hard\b", "git reset --hard"),
+    (r"\bgit\b[^;&|]*\spush\b[^;&|]*\s(--force(-with-lease)?(=\S*)?|-f|\+\S+)(?=[\s;&|)]|$)", "force push"),
+    (r"\bgit\b[^;&|]*\spush\b[^;&|]*\s(--delete|-d|:\S+)(?=[\s;&|)]|$)", "deleting a remote branch"),
+    (r"\bgit\b[^;&|]*\sreset\b[^;&|]*--hard\b", "git reset --hard"),
+    (r"\bgit\b[^;&|]*\s(stash\s+(drop|clear)|branch\s+(-D|--delete\s+--force|-d\s+-f))\b", "discarding work"),
     (r"\bgit\s+clean\b[^;&|]*\s-[a-zA-Z]*f", "git clean -f"),
     (r"\bfind\b[^;&|]*\s-delete\b", "find -delete"),
     (r"\bfind\b[^;&|]*\s-exec(dir)?\s+rm\b", "find -exec rm"),
     (r"\bgit\s+checkout\b[^;&|]*\s(--|\.)(\s|$)", "discarding uncommitted changes"),
     (r"\bgit\s+restore\b(?![^;&|]*--staged)", "discarding uncommitted changes"),
     (r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(ba|z)?sh\b", "running a downloaded script"),
+    # an interpreter reading the download as its program (not `python3 -c "..."` parsing it)
+    (r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(python[\d.]*|perl|ruby|node)(\s+-)?\s*($|[;&|)])", "running a downloaded script"),
+    (r"\b((ba|z)?sh|python[\d.]*|perl|ruby|node)\b[^;&|]*(<\(|\$\()\s*(curl|wget)\b", "running a downloaded script"),
+    (r"\bdd\b[^;&|]*\bof=/dev/|\bmkfs(\.\w+)?\b|\bdiskutil\s+(erase|partition)", "overwriting a disk"),
+    (r"\bshred\b|\bshutil\.rmtree\b", "recursive delete"),
+    (r"\brsync\b[^;&|]*\s--delete", "sync that deletes files"),
     (r"\bsudo\s", "sudo"),
     # shell reads of secrets (permissions.deny Read(...) does not cover Bash)
     (r"(?<![\w.])\.env(?![\w.-]*example)\b", "reading a secret file"),
-    (r"(~|\$HOME|\$\{HOME\})/\.(ssh|aws)\b", "reading a secret file"),
+    (r"(~|\$HOME|\$\{HOME\}|/(Users|home)/[\w.-]+|/root)/\.(ssh|aws|gnupg|netrc|docker/config\.json|config/gh/hosts\.yml)\b", "reading a secret file"),
     # PowerShell and cmd (matched without regard to case)
     (r"(?i)\b(Remove-Item|ri|rm|del|erase|rd|rmdir)\b[^;&|]*\s-r(e(c(u(r(se?)?)?)?)?)?\b", "recursive delete"),
     (r"(?i)\b(del|erase|rd|rmdir)\b[^;&|]*\s/s\b", "recursive delete"),
@@ -39,8 +47,17 @@ EXECUTES_TEXT = re.compile(
 TEMP = re.compile(r"""^["']?(/tmp/|/private/tmp/|/var/folders/|\$TMPDIR/|\$\{TMPDIR\}/)[^*'"\s]""")
 
 
-def strip_data(command):
-    """Blank out text that is data, not commands: heredoc bodies, quoted strings, # comments."""
+def _blank(m):
+    """A double-quoted string holding $( or ` runs code, and one holding $HOME
+    expands to a real path, so those are kept; other quoted text is blanked."""
+    quoted = m.group(0)
+    if quoted[0] == '"' and re.search(r"\$\(|`|\$\{?HOME\b", quoted):
+        return quoted
+    return quoted[0] * 2
+
+
+def strip_heredocs(command):
+    """The command without heredoc bodies (the lines that open and close them stay)."""
     lines, out, tag = command.split("\n"), [], None
     for line in lines:
         if tag is not None:
@@ -52,11 +69,14 @@ def strip_data(command):
         if m:
             tag = m.group(2)
         out.append(line)
-    text = "\n".join(out)
-    # a double-quoted string holding $( or ` runs code, and one holding $HOME
-    # expands to a real path, so those are kept
-    text = re.sub(r"'[^']*'", "''", text)
-    text = re.sub(r'"(?:[^"\\$`]|\\.|\$(?!\(|\{?HOME\b))*"', '""', text)
+    return "\n".join(out)
+
+
+def strip_data(command):
+    """Blank out text that is data, not commands: heredoc bodies, quoted strings, # comments."""
+    text = strip_heredocs(command)
+    # one left-to-right pass, so a kept string never shifts which quotes pair up
+    text = re.sub(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", _blank, text)
     return re.sub(r"(^|\s)#[^\n]*", r"\1", text)
 
 
@@ -76,7 +96,12 @@ def temp_only(command):
 
 
 def check(command):
-    text = command if EXECUTES_TEXT.search(command) else strip_data(command)
+    # An interpreter named only inside a heredoc body does not run that text, but one in a
+    # quoted string may (tmux 'bash -c ...', | "sh"), and $( or ` inside quotes can nest
+    # more quotes, so those commands are checked as written.
+    outside = strip_heredocs(command)
+    raw = EXECUTES_TEXT.search(outside) or re.search(r"\$\(|`", re.sub(r"'[^']*'", "", outside))
+    text = command if raw else strip_data(command)
     for pattern, reason in ASK:
         if re.search(pattern, text):
             if pattern == ASK[0][0] and temp_only(command):

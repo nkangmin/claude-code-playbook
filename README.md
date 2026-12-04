@@ -14,7 +14,7 @@ A tested setup and a short field guide for [Claude Code](https://code.claude.com
 ```mermaid
 flowchart LR
     A[install.py] -->|rules, deny rules, hooks, status line| B["~/.claude"]
-    P[plugin] -->|hooks only| B
+    P[plugin] -->|hooks, agents, skills| B
     T[templates/] -->|copy into a project| C[your project]
     B --> S[every Claude Code session]
     C --> S
@@ -48,21 +48,37 @@ python3 install.py --uninstall
 ```
 Read [what it changes](docs/en/13-install.md) first.
 
-**Hooks only, as a plugin** (macOS and Linux; do not combine with `install.py`):
+**Hooks, agents and skills, as a plugin** (macOS and Linux; do not combine with `install.py`):
 ```text
 /plugin install starter-kit --marketplace nkangmin/claude-code-starter-kit
 ```
 
 **For one project:** copy [templates/basic](templates/basic) into the project root and fill in the `<...>` lines.
 
+## What it looks like
+Preview (`python3 install.py --agents`, paths shortened):
+```text
+  - add permissions.deny: Read(**/.env)
+  - add PreToolUse hook (Bash): python3 "$HOME/.claude/hooks/playbook_guard.py"
+  - copy agents/searcher.md
+  - copy skills/kit-init/SKILL.md
+  - append rules to CLAUDE.md (en)
+Dry run: nothing was written. Add --apply to install.
+```
+The guard on a risky command, and on the same words inside a commit message:
+```text
+git push origin +main                     -> ask: "Playbook guard: force push"
+git commit -m "never rm -rf or cat .env"  -> allowed (quoted text is data)
+```
+
 ## What is in the box
 | Folder | What it is |
 |---|---|
-| [setup/](setup) | What `install.py` puts in `~/.claude`: rules (`CLAUDE.en.md`, `CLAUDE.ko.md`) and [hooks](setup/hooks); also the plugin root |
-| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer agents (haiku/sonnet, opus for risky reviews), `/team` and `/handoff` skills |
+| [setup/](setup) | What `install.py` puts in `~/.claude`: rules (`CLAUDE.en.md`, `CLAUDE.ko.md`) and [hooks](setup/hooks); also the plugin root (its agents and skills are copies of templates/basic, kept equal by a test) |
+| [templates/basic](templates/basic) | Any project: short `CLAUDE.md`, safe `settings.json`, searcher/implementer/reviewer agents (haiku/sonnet, opus for risky reviews), `/team`, `/handoff` and `/kit-init` (writes a short CLAUDE.md with commands it actually ran) skills |
 | [templates/agent-pipeline](templates/agent-pipeline) | Multi-agent pipelines: role agents, code veto, JSON handoff, unattended runs |
 | [tools/](tools) | Measure and check: token report, guard replay, session replay, eval runner, docs checker |
-| [evals/](evals) | 6 small coding tasks (2 hard) with hidden tests, for comparing setups |
+| [evals/](evals) | 9 small coding tasks (5 hard) with hidden tests, for comparing setups |
 | [docs/en](docs/en), [docs/ko](docs/ko) | The guide, in English and Korean |
 | [tests/](tests) | Unit tests for all of the above |
 
@@ -131,7 +147,7 @@ Read [what it changes](docs/en/13-install.md) first.
 - CLI flags and settings change between versions. `python3 tools/check_docs.py` checks the docs against your installed `claude --help`.
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer notes are in [docs/maintainers](docs/maintainers). To publish changes to this repository: `python3 tools/release.py "what changed"` (commit, full-history secret scan, push only if clean).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md). Maintainer notes are in [docs/maintainers](docs/maintainers). To publish changes to this repository: `python3 tools/release.py "what changed"` (commit, full-history secret scan, push only if clean).
 
 ## License
 [MIT](LICENSE)

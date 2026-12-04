@@ -178,11 +178,35 @@ class Team(unittest.TestCase):
         self.assertEqual(run(folder, "--uninstall"), 0)
         self.assertTrue(outside.exists())
 
+    def test_plugin_copies_match_the_template(self):
+        setup = Path(install.__file__).resolve().parent / "setup"
+        for key in install.TEAM:
+            self.assertEqual((setup / key).read_bytes(), (install.TEAM_SOURCE / key).read_bytes(), key)
+
+    def test_plugin_description_names_every_skill(self):
+        root = Path(install.__file__).resolve().parent
+        for manifest in (root / "setup" / ".claude-plugin" / "plugin.json", root / ".claude-plugin" / "marketplace.json"):
+            text = manifest.read_text(encoding="utf-8")
+            for key in install.TEAM:
+                if key.startswith("skills/"):
+                    self.assertIn("/" + key.split("/")[1], text, manifest.name)
+
     def test_without_agents_flag_nothing_is_copied(self):
         folder = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder)
         self.assertEqual(run(folder, "--apply"), 0)
         self.assertFalse((folder / "agents").exists())
+
+
+class GuardCorpus(unittest.TestCase):
+    """tests/guard_corpus.jsonl: risky forms that must ask, known misses that must stay listed, safe commands that must not ask."""
+    def test_corpus(self):
+        sys.path.insert(0, str(Path(install.__file__).resolve().parent / "setup" / "hooks"))
+        from playbook_guard import check
+        rows = [json.loads(line) for line in (Path(__file__).parent / "guard_corpus.jsonl").read_text().splitlines()]
+        for row in rows:
+            expected = row["ask"] and "known_miss" not in row
+            self.assertEqual(bool(check(row["command"])), expected, row)
 
 
 class Hooks(unittest.TestCase):
@@ -301,6 +325,12 @@ class Hooks(unittest.TestCase):
         self.assertIsNone(eval_run.usage_of("timeout"))
         self.assertEqual(eval_run.summary([(True, usage), (False, None), (True, dict(usage, tokens=62, cost=0.1))]),
                          (100, 0.3, 7.0))
+        plain = eval_run.claude_command("do it", "haiku")
+        self.assertNotIn("--setting-sources", plain)
+        self.assertEqual(plain[plain.index("--model") + 1], "haiku")
+        bare = eval_run.claude_command("do it", vanilla=True)
+        self.assertEqual(bare[bare.index("--setting-sources") + 1], "project,local")
+        self.assertNotIn("--model", bare)
 
 
 class PublishScan(unittest.TestCase):

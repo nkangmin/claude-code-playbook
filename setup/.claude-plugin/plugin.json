@@ -1,10 +1,19 @@
 {
   "name": "starter-kit",
-  "version": "1.0.0",
-  "description": "Guard for risky Bash commands, trimmed test output, a nudge after repeated failures, and plan-file re-injection after compaction.",
-  "author": {"name": "nkangmin"},
+  "version": "1.1.0",
+  "description": "Guard for risky Bash commands, trimmed test output, a failure nudge, plan-file re-injection after compaction, plus searcher/implementer/reviewer agents and /team, /handoff and /kit-init skills.",
+  "author": {
+    "name": "nkangmin"
+  },
   "homepage": "https://github.com/nkangmin/claude-code-starter-kit",
   "repository": "https://github.com/nkangmin/claude-code-starter-kit",
   "license": "MIT",
-  "keywords": ["guard", "hooks", "tokens", "safety"]
+  "keywords": [
+    "guard",
+    "hooks",
+    "tokens",
+    "safety",
+    "agents",
+    "subagents"
+  ]
 }

@@ -24,6 +24,6 @@ argument-hint: "[round]"
 ## Absolute rules
 - Never overturn a VETO or skip the check.
 ```
-일반 프로젝트용 `/team`(작업 크기 판단과 에이전트 구성 제안)과 `/handoff`(인계 노트)는 [templates/basic](../../templates/basic)에 있다.
+일반 프로젝트용 `/team`(작업 크기 판단과 에이전트 구성 제안)과 `/handoff`(인계 노트), `/kit-init`(확인한 명령으로 짧은 프로젝트 CLAUDE.md)는 [templates/basic](../../templates/basic)에 있다.
 
 **한계** 한쪽만 고치면 사본끼리 어긋난다. 스킬은 지시일 뿐 아무것도 강제하지 않는다.

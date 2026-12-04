@@ -14,7 +14,7 @@
 ```mermaid
 flowchart LR
     A[install.py] -->|규칙, deny 규칙, 훅, 상태 표시줄| B["~/.claude"]
-    P[플러그인] -->|훅만| B
+    P[플러그인] -->|훅, 에이전트, 스킬| B
     T[templates/] -->|프로젝트에 복사| C[내 프로젝트]
     B --> S[모든 Claude Code 세션]
     C --> S
@@ -48,21 +48,37 @@ python3 install.py --uninstall
 ```
 설치 전에 [무엇이 바뀌는지](docs/ko/13-install.md) 읽는다.
 
-**훅만, 플러그인으로** (macOS와 Linux. `install.py`와 같이 쓰지 않는다):
+**훅, 에이전트, 스킬을 플러그인으로** (macOS와 Linux. `install.py`와 같이 쓰지 않는다):
 ```text
 /plugin install starter-kit --marketplace nkangmin/claude-code-starter-kit
 ```
 
 **프로젝트 하나에만:** [templates/basic](templates/basic)을 프로젝트 루트에 복사하고 `<...>` 줄을 채운다.
 
+## 실제 화면
+미리보기(`python3 install.py --lang ko --agents`, 경로 줄임):
+```text
+  - add permissions.deny: Read(**/.env)
+  - add PreToolUse hook (Bash): python3 "$HOME/.claude/hooks/playbook_guard.py"
+  - copy agents/searcher.md
+  - copy skills/kit-init/SKILL.md
+  - append rules to CLAUDE.md (ko)
+Dry run: nothing was written. Add --apply to install.
+```
+위험한 명령과, 커밋 메시지 안에 같은 글자가 있을 때의 가드:
+```text
+git push origin +main                     -> 묻기: "Playbook guard: force push"
+git commit -m "never rm -rf or cat .env"  -> 허용 (따옴표 안 글자는 자료)
+```
+
 ## 들어 있는 것
 | 폴더 | 내용 |
 |---|---|
-| [setup/](setup) | `install.py`가 `~/.claude`에 넣는 것: 규칙(`CLAUDE.en.md`, `CLAUDE.ko.md`)과 [훅](setup/hooks). 플러그인 루트이기도 하다 |
-| [templates/basic](templates/basic) | 아무 프로젝트: 짧은 `CLAUDE.md`, 안전한 `settings.json`, 검색자·구현자·리뷰어 에이전트(haiku/sonnet, 위험한 리뷰엔 opus), `/team`과 `/handoff` 스킬 |
+| [setup/](setup) | `install.py`가 `~/.claude`에 넣는 것: 규칙(`CLAUDE.en.md`, `CLAUDE.ko.md`)과 [훅](setup/hooks). 플러그인 루트이기도 하다(에이전트·스킬은 templates/basic의 복사본, 테스트가 같은지 확인) |
+| [templates/basic](templates/basic) | 아무 프로젝트: 짧은 `CLAUDE.md`, 안전한 `settings.json`, 검색자·구현자·리뷰어 에이전트(haiku/sonnet, 위험한 리뷰엔 opus), `/team`, `/handoff`, `/kit-init`(실제로 돌려 본 명령으로 짧은 CLAUDE.md를 씀) 스킬 |
 | [templates/agent-pipeline](templates/agent-pipeline) | 멀티에이전트 파이프라인: 역할 에이전트, 코드 거부권, JSON 인계, 무인 실행 |
 | [tools/](tools) | 측정과 확인: 토큰 보고, 가드 재생, 세션 재생, 평가 실행기, 문서 검사 |
-| [evals/](evals) | 설정 비교용, 숨긴 테스트가 있는 작은 코딩 과제 6개(어려운 것 2개) |
+| [evals/](evals) | 설정 비교용, 숨긴 테스트가 있는 작은 코딩 과제 9개(어려운 것 5개) |
 | [docs/ko](docs/ko), [docs/en](docs/en) | 가이드, 한국어와 영어 |
 | [tests/](tests) | 위 전부의 단위 테스트 |
 
@@ -132,7 +148,7 @@ python3 install.py --uninstall
 - 영어판과 한국어판이 다르면 영어판이 기준이다.
 
 ## 기여
-[CONTRIBUTING.md](CONTRIBUTING.md)를 본다. 관리 노트는 [docs/maintainers](docs/maintainers)에 있다. 이 저장소에 변경을 공개할 때: `python3 tools/release.py "무엇을 바꿨는지"`(커밋, 기록 전체 비밀 검사, 깨끗할 때만 푸시).
+[CONTRIBUTING.md](CONTRIBUTING.md)와 [CHANGELOG.md](CHANGELOG.md)를 본다. 관리 노트는 [docs/maintainers](docs/maintainers)에 있다. 이 저장소에 변경을 공개할 때: `python3 tools/release.py "무엇을 바꿨는지"`(커밋, 기록 전체 비밀 검사, 깨끗할 때만 푸시).
 
 ## 라이선스
 [MIT](LICENSE)

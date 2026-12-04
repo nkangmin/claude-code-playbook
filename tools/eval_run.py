@@ -52,12 +52,19 @@ def summary(trials):
             sum(u["turns"] for u in used) / len(used))
 
 
-def trial(task, model, timeout, keep=None, label=""):
+def claude_command(prompt, model=None, vanilla=False):
+    """The headless run for one trial. vanilla leaves out user-level settings and rules
+    (~/.claude: CLAUDE.md, hooks, deny rules, plugins), so the kit can be compared on and off."""
+    return (["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--permission-prompts", "none",
+             "--no-session-persistence", "--output-format", "json"] + (["--model", model] if model else [])
+            + (["--setting-sources", "project,local"] if vanilla else []))
+
+
+def trial(task, model, timeout, keep=None, label="", vanilla=False):
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp) / "work"
         shutil.copytree(Path(task["dir"]).expanduser(), work, ignore=IGNORE, symlinks=True)
-        command = ["claude", "-p", task["prompt"], "--permission-mode", "acceptEdits", "--permission-prompts", "none",
-                   "--no-session-persistence", "--output-format", "json"] + (["--model", model] if model else [])
+        command = claude_command(task["prompt"], model, vanilla)
         try:
             run = subprocess.run(command, cwd=work, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
             answer = run.stdout.decode("utf-8", "replace")
@@ -84,6 +91,8 @@ def main(argv=None):
     ap.add_argument("--model")
     ap.add_argument("--timeout", type=float, default=900, help="seconds per trial")
     ap.add_argument("--keep", help="folder to save failed trials (files, Claude's answer, check output)")
+    ap.add_argument("--vanilla", action="store_true",
+                    help="leave out ~/.claude settings and rules (setting sources project,local) for an on/off comparison")
     ap.add_argument("--out", help="append one JSON line per trial (task, model, passed, tokens, cost, turns)")
     args = ap.parse_args(argv)
     tasks = [json.loads(line) for line in open(args.tasks, encoding="utf-8") if line.strip()]
@@ -100,7 +109,7 @@ def main(argv=None):
         return 0
     results, everything = {}, []
     for task in tasks:
-        trials = [trial(task, args.model, args.timeout, args.keep, "%s-%d" % (task["id"], i + 1)) for i in range(args.k)]
+        trials = [trial(task, args.model, args.timeout, args.keep, "%s-%d" % (task["id"], i + 1), args.vanilla) for i in range(args.k)]
         results[task["id"]] = [passed for passed, _ in trials]
         everything += trials
         tokens, cost, turns = summary(trials)
@@ -109,7 +118,8 @@ def main(argv=None):
         if args.out:
             with open(args.out, "a", encoding="utf-8") as f:
                 for passed, usage in trials:
-                    f.write(json.dumps({"task": task["id"], "model": args.model or "default", "passed": passed,
+                    f.write(json.dumps({"task": task["id"], "model": args.model or "default",
+                                        "setup": "vanilla" if args.vanilla else "user", "passed": passed,
                                         **(usage or {})}) + "\n")
     capable, consistent = scores(results)
     tokens, cost, turns = summary(everything)

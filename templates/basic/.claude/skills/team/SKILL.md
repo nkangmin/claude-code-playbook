@@ -14,6 +14,7 @@ Task: $ARGUMENTS
 - If this session's model is too light to plan a hard task, say so and suggest `/model opusplan`.
 
 **3. Dispatch rules**
+- Agent names: `searcher`, `implementer`, `reviewer`; with the starter-kit plugin they are `starter-kit:searcher` and so on. If none is defined, use a general-purpose subagent with the same model and brief.
 - Always pass `model` explicitly; never let a cheap role inherit an expensive session model.
 - The brief is the goal, owned files, test command and constraints. Never paste conversation history or file contents; give paths.
 - Never give two implementers the same file. At most 4 at once.

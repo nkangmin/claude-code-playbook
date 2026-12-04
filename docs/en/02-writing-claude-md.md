@@ -20,6 +20,8 @@ Files from the working folder and every parent load at start, root first. `@docs
 - Out: anything Claude finds by reading the repository. Ask "Could it find this by reading the code?" and "Would it actually go and look?" Keep each file under 200 lines.
 - A rule that must never break does not belong here at all: use a hook or a deny rule ([11](11-hook-guard.md)). Adding "IMPORTANT" to an ignored rule rarely fixes it; the file is too long or the rule needs enforcing.
 
+**Start from verified commands** `/kit-init` (in [templates/basic](../../templates/basic/.claude/skills/kit-init/SKILL.md), the plugin and `install.py --agents`) reads the project's manifests and CI, runs the test command once, and writes at most 15 lines: commands marked passed, failed or not run, plus only the rules a newcomer would get wrong. An existing CLAUDE.md is never overwritten; it shows a diff instead. Unlike the built-in `/init`, every command line says whether it was run. On a small eval project it wrote 6 lines, ran the suite and a single test, and noted that the retry code really sleeps and tests must patch it.
+
 **Example: before and after**
 ```markdown
 # Bad: 4 lines the model knows or can read

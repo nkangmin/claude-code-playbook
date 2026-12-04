@@ -1,9 +1,14 @@
 {
   "name": "claude-code-starter-kit",
-  "description": "Hooks from claude-code-starter-kit. For the working rules and settings too, use install.py instead.",
-  "owner": {"name": "nkangmin"},
+  "description": "Hooks, agents and skills from claude-code-starter-kit. For the working rules and settings too, use install.py instead.",
+  "owner": {
+    "name": "nkangmin"
+  },
   "plugins": [
-    {"name": "starter-kit", "source": "./setup",
-     "description": "Bash guard, test-output trimming, failure nudge and compact re-injection hooks."}
+    {
+      "name": "starter-kit",
+      "source": "./setup",
+      "description": "Bash guard, test trimming, failure nudge and compact hooks; searcher/implementer/reviewer agents; /team, /handoff and /kit-init."
+    }
   ]
 }
