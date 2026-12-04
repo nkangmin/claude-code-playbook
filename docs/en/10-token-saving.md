@@ -40,6 +40,8 @@ It prints daily calls, input and output tokens from `~/.claude/projects/`, with 
 | `bashOutputMaxChars`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | Large outputs arrive in parts |
 | `CLAUDE_CODE_SUBAGENT_MODEL: haiku` | Possibly lower quality for subagents with no model of their own |
 
+A per-model `modelSettings.<model>.autoCompactWindow` (the desktop app may write `"auto"`, about 400K for 1M-context models) overrides the top-level value; `python3 install.py --check` lists them.
+
 The measurements above came from these settings applied by hand; the installer was not re-measured for tokens.
 
 Prompt suggestions can also be turned off in the desktop app settings.

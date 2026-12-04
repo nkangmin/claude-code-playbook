@@ -287,6 +287,17 @@ class ContextNote(unittest.TestCase):
         self.assertTrue((folder / ("context-" + session)).exists())
 
 
+class CompactWindowOverride(unittest.TestCase):
+    def test_per_model_value_is_reported(self):
+        record = {"files": {}, "hooks": [], "md": ""}
+        settings = {"autoCompactWindow": 150000, "modelSettings": {"m1": {"autoCompactWindow": "auto"}, "m2": {"autoCompactWindow": 150000}, "m3": {}}}
+        found = [p for p in install.check(Path(tempfile.mkdtemp()), settings, record, "") if "modelSettings" in p]
+        self.assertEqual(len(found), 1)
+        self.assertIn("m1", found[0])
+        self.assertNotIn("m2", found[0])
+        self.assertFalse([p for p in install.check(Path(tempfile.mkdtemp()), {"modelSettings": {"m1": {"autoCompactWindow": "auto"}}}, record, "") if "modelSettings" in p])
+
+
 class GuardCorpus(unittest.TestCase):
     """tests/guard_corpus.jsonl: risky forms that must ask, known misses that must stay listed, safe commands that must not ask."""
     def test_corpus(self):

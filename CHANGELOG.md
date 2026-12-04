@@ -2,6 +2,12 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.5.0 (2026-12-05)
+- **Compaction cap:** the compaction instructions in `setup/CLAUDE.en.md` and `setup/CLAUDE.ko.md` keep summaries to 400 words, with changed files as paths only (one summary in the kit's own session was about 20k characters).
+- **`install.py --check`** reports `modelSettings.<model>.autoCompactWindow` values, which override the top-level `autoCompactWindow` (a per-model value wins). On one machine every model was set to `"auto"` (about 400K for 1M-context models), so a session grew past 300k tokens before compacting.
+- **Docs:** "Full setup" section in 13 (what the repo installs and what stays personal: private CLAUDE.md lines, theme, notifications, `toolkit.json`, sign-ins); modelSettings note in 10.
+- **`/toolkit`** names the app's built-in servers (Claude in Chrome, computer use), whose instructions are sent every turn; only the user can turn them off in the app's settings.
+
 ## 1.4.0 (2026-12-05)
 - **`/hf-models`** (template, plugin and `install.py --agents`): finds, compares (up to 5 models: params, license, gated, downloads, updated) and gives loading code for Hugging Face Hub models. Uses Hugging Face MCP tools if connected, else the public API with curl; never asks for HF_TOKEN in chat; states the download size and waits for OK before downloading weights. Tested (sonnet, plugin, user settings off): "Korean sentiment, under 500M, commercial use" gave 5 candidates, dropped CC-BY-NC and no-license models with reasons, downloaded no weights; 18 turns, $0.35.
 - **`/toolkit`** (template, plugin and `install.py --agents`): at the start of a task turns on the skills, plugins and connectors it needs and turns off the rest, within permissions asked once and saved in `~/.claude/toolkit.json` (toggle and connectors `auto` or `ask`, keep list, profiles per task kind). New installs are always asked one by one (no `-y`, no `--bypass-audit`). Not yet tested end to end.

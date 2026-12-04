@@ -65,6 +65,14 @@ python3 install.py --check
 ## `--agents` (선택)
 [templates/basic](../../templates/basic)의 작업 크기별 팀을 `~/.claude`에 복사해 모든 프로젝트에서 쓰게 한다: `agents/searcher.md`(haiku), `agents/implementer.md`(sonnet), `agents/reviewer.md`(sonnet, 위험한 diff에는 opus), `agents/web-reader.md`(sonnet, 웹 페이지에서 답만 돌려줌), `/team`, `/handoff`, `/kit-init`, `/hf-models`, `/toolkit` 스킬. 훅처럼 매니페스트에 기록되고, `--check`가 수정을 보고하며 `--uninstall`이 지운다. 프로젝트에 같은 이름의 에이전트가 있으면 그쪽이 이긴다. [12](12-model-selection.md) 참고.
 
+## 전체 구성 (만든 사람이 쓰는 그대로)
+이 킷을 만든 컴퓨터가 쓰는 구성이다. 단계마다 선택이다.
+1. `python3 install.py --apply --lang ko --agents`(규칙, 훅, 상태 줄, 팀, 스킬) 후 `python3 install.py --check`.
+2. Node.js 22.20+(관리자 권한 없이 설치하는 법은 [08](08-skills.md)) 후 `npx skills add vercel-labs/skills -s find-skills -g -a claude-code`(SKILL.md를 먼저 읽고, `-y` 없이).
+3. claude.ai나 데스크톱 앱의 커넥터: Hugging Face는 켜고, 나머지는 작업에 필요할 때만([07](07-mcp.md)). `/toolkit`이 작업별로 켜고 끌 권한을 한 번 묻고 `~/.claude/toolkit.json`에 저장한다.
+4. Intel Mac에서 Hugging Face 모델을 로컬로 돌릴 때: 따로 만든 Python 3.12 가상환경(예: `uv python install 3.12`)에 `torch`, `transformers<4.50`, `numpy<2`. `/hf-models`가 먼저 확인한다.
+일부러 저장소에 넣지 않은 것: `~/.claude/CLAUDE.md`의 개인 줄, 테마·알림 설정, `toolkit.json`의 답, 로그인.
+
 ## 훅 끄기
 `PLAYBOOK_DISABLED_HOOKS`에 `guard`, `read`, `context`, `trim`, `nudge`, `compact`, `stop` 또는 `all`을 넣는다. 예: `settings.json`의 `env`나 셸에서 `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. 훅은 설치된 채로 아무것도 하지 않고 끝난다.
 

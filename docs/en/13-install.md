@@ -65,6 +65,14 @@ Adds [playbook_stop.py](../../setup/hooks/playbook_stop.py): when a turn edited 
 ## `--agents` (opt-in)
 Copies the task-sized team from [templates/basic](../../templates/basic) into `~/.claude` so it works in every project: `agents/searcher.md` (haiku), `agents/implementer.md` (sonnet), `agents/reviewer.md` (sonnet, opus for risky diffs), `agents/web-reader.md` (sonnet, returns only the answer from web pages), and the `/team`, `/handoff`, `/kit-init`, `/hf-models` and `/toolkit` skills. Tracked in the manifest like the hooks; `--check` reports edits and `--uninstall` removes them. A project's own agent of the same name wins over these. See [12](12-model-selection.md).
 
+## Full setup (what the maintainer runs)
+Everything below is what the machine that wrote this kit uses; each step is optional.
+1. `python3 install.py --apply --lang ko --agents` (rules, hooks, status line, team, skills), then `python3 install.py --check`.
+2. Node.js 22.20+ ([08](08-skills.md) shows an install without admin rights), then `npx skills add vercel-labs/skills -s find-skills -g -a claude-code` (read the SKILL.md first; no `-y`).
+3. Connectors in claude.ai or the desktop app: Hugging Face on; others only when a task needs them ([07](07-mcp.md)). `/toolkit` asks once for permission to switch them per task and saves it in `~/.claude/toolkit.json`.
+4. For local Hugging Face models on an Intel Mac: a separate Python 3.12 venv (for example `uv python install 3.12`) with `torch`, `transformers<4.50` and `numpy<2`; `/hf-models` checks this first.
+Not in the repo on purpose: personal lines in `~/.claude/CLAUDE.md`, theme and notification settings, `toolkit.json` answers, and sign-ins.
+
 ## Turning hooks off
 Set `PLAYBOOK_DISABLED_HOOKS` to a list of `guard`, `read`, `context`, `trim`, `nudge`, `compact`, `stop`, or `all`, for example in `settings.json` `env` or your shell: `PLAYBOOK_DISABLED_HOOKS=nudge,stop`. The hook stays installed and exits without doing anything.
 

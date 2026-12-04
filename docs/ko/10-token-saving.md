@@ -40,6 +40,8 @@ python3 tools/token_report.py
 | `bashOutputMaxChars`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 큰 출력이 나뉘어 온다 |
 | `CLAUDE_CODE_SUBAGENT_MODEL: haiku` | 자기 모델이 없는 서브에이전트의 품질이 낮아질 수 있다 |
 
+모델별 `modelSettings.<model>.autoCompactWindow`(데스크톱 앱이 `"auto"`를 쓸 수 있다. 1M 컨텍스트 모델은 약 400K)가 최상위 값보다 우선한다. `python3 install.py --check`가 목록을 보여 준다.
+
 위 측정은 이 설정을 직접 적용해서 얻었다. 설치기로 설치한 상태에서 토큰을 다시 재지는 않았다.
 
 데스크톱 앱 설정에서 프롬프트 제안도 끌 수 있다.

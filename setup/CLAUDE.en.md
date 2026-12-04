@@ -12,4 +12,4 @@
 - Answer conclusion first and briefly. Everything in context is reread every turn: edit with the shortest unique anchor, give long writes (docs, many files) to a subagent, cap command output, and suggest /handoff then /clear when an unrelated task starts.
 
 # Compact instructions
-Keep the user's requests and constraints, decisions, changed files and remaining work; drop raw tool output and screen contents.
+Keep the user's requests and constraints, decisions, changed files and remaining work; drop raw tool output, code and screen contents. Under 400 words; changed files as paths only.

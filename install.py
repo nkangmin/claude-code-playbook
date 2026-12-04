@@ -237,6 +237,13 @@ def check(root, settings, record, md):
     elif not any(record["md"] == "%s\n%s%s\n" % (BEGIN, (SOURCE / ("CLAUDE.%s.md" % lang)).read_text(encoding="utf-8"), END)
                  for lang in ("en", "ko")):
         problems.append("CLAUDE.md rules are older than the repo (--uninstall, then --apply)")
+    window = settings.get("autoCompactWindow")
+    per_model = settings.get("modelSettings") if isinstance(settings.get("modelSettings"), dict) else {}
+    overridden = sorted(m for m, v in per_model.items()
+                        if window and isinstance(v, dict) and v.get("autoCompactWindow") not in (None, window))
+    if overridden:  # a per-model value wins over the top-level one, so compaction comes much later
+        problems.append("modelSettings sets autoCompactWindow for %s, overriding %s; set those to %s or remove them"
+                        % (", ".join(overridden), window, window))
     return problems
 
 
