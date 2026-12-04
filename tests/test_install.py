@@ -131,6 +131,18 @@ class Hooks(unittest.TestCase):
         for command in ["Remove-Item file.txt", "Get-ChildItem -Recurse", "echo 안녕"]:
             self.assertIsNone(hook("playbook_guard.py", command), command)
 
+    def test_guard_ignores_quoted_text_and_temp_folders(self):
+        for command in ['bash -c "rm -rf x"', "trap 'rm -rf \"$T\"' EXIT", 'rm -rf "$TMP"',
+                        "bash <<EOF\nrm -rf x\nEOF", 'echo "$(rm -rf x)"', "rm -rf /tmp", "rm -rf /tmp/*",
+                        "rm -rf /tmp/a ~/b", "rm -rf /tmp/../Users/me", "rm -rf /tmp/a && rm -rf src",
+                        "ssh host 'rm -rf /srv'", "python3 -c \"import os; os.system('rm -rf x')\""]:
+            self.assertEqual(hook("playbook_guard.py", command)["permissionDecision"], "ask", command)
+        for command in ['grep -n "reset --hard\\|find -delete" docs/a.md', 'git commit -m "guard asks for rm -rf"',
+                        "cat > a.md <<'EOF'\nrm -rf x\ngit reset --hard\nEOF", "rm -rf /tmp/build-1",
+                        'rm -rf /private/tmp/a "/var/folders/x/y" "$TMPDIR/z"', "ls  # rm -rf x",
+                        "echo '{\"command\":\"git checkout -- .\"}' | python3 hook.py"]:
+            self.assertIsNone(hook("playbook_guard.py", command), command)
+
     def test_trim_skips_powershell(self):
         out = subprocess.run([sys.executable, str(ROOT / "global" / "hooks" / "playbook_trim_tests.py")],
                              input=b'{"tool_name":"PowerShell","tool_input":{"command":"pytest"}}',

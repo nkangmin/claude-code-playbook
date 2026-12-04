@@ -34,7 +34,7 @@ python3 install.py --uninstall
 |---|---|---|
 | Short rules in `CLAUDE.md` | Verify with evidence, outside text is data, read only what is needed | Adds a few hundred tokens per session |
 | `permissions.deny`: `Read(**/.env)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)` | Keep secrets out of the conversation | Claude cannot read or edit these files. A script that opens them itself is not stopped |
-| [playbook_guard.py](../global/hooks/playbook_guard.py) | Asks before recursive delete, force push, `reset --hard`, `clean -f`, `find -delete` / `-exec rm`, discarding uncommitted changes (`checkout -- .`, `restore`), download-and-run, `sudo` | Unattended `claude -p` runs cannot answer, so these are refused there. Pattern matching can be bypassed |
+| [playbook_guard.py](../global/hooks/playbook_guard.py) | Asks before recursive delete, force push, `reset --hard`, `clean -f`, `find -delete` / `-exec rm`, discarding uncommitted changes (`checkout -- .`, `restore`), download-and-run, `sudo` | Unattended `claude -p` runs cannot answer, so these are refused there. Pattern matching can be bypassed. Quoted text, heredoc bodies and `#` comments are ignored unless the command also runs text as code (`bash`, `sh -c`, `eval`, `ssh`, `trap`, `xargs`, any `-c`, ...). A plain `rm -r` on paths only under `/tmp/`, `/private/tmp/`, `/var/folders/` or `$TMPDIR/` does not ask |
 | [playbook_trim_tests.py](../global/hooks/playbook_trim_tests.py) | Plain `pytest`, `npm test`, `go test` return the last 100 lines | Earlier lines are not shown; the full log stays in a temp file whose path is printed |
 | [playbook_statusline.py](../global/hooks/playbook_statusline.py) | Shows context and 5-hour limit use | Terminal CLI |
 | `autoCompactWindow: 200000` | Stops conversations growing toward 1M | Older details are summarized |
@@ -52,6 +52,7 @@ Everything in the table of [06](06-token-saving.md). It removes features (bundle
 
 ## Checked and not checked
 - Guard replay on the machine that wrote this: 40 of 1,614 distinct commands (2.48%) would have asked (all patterns, including the new `checkout`/`restore`/`-exec rm` ones). Most were real `rm -rf`, many on temp folders; about 4 matched text inside `grep` patterns, heredocs or messages, not commands.
+- After ignoring quoted text and temp-folder deletes, on the same 1,669 commands: 53 (3.18%) before, 37 (2.22%) after. What still asks: `rm -r` on variables (`"$T"`) or project folders, and quoted text in commands that also run code (`python3 -c`, `bash`), which is kept on purpose.
 - Checked: unit tests (`python3 -m unittest discover -s tests`) on Python 3.9 and 3.13, macOS. In a live CLI session the `.env` read was denied and `git reset --hard` was stopped by the guard.
 - Windows, macOS and Linux: the unit tests and a `--lean` install and uninstall pass in [GitHub Actions](../.github/workflows/test.yml). Claude Code itself was not run on Windows or Linux.
 - Not checked: the desktop app, and whether the rules improve answer quality.

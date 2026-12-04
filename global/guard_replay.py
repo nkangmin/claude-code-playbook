@@ -7,7 +7,7 @@ false alarms can be measured (idea from gstack's guard replay). Read-only.
 import collections, glob, json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hooks"))
-from playbook_guard import ASK
+from playbook_guard import ASK, check
 
 commands, asked = set(), collections.Counter()
 for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
@@ -23,12 +23,11 @@ for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursiv
                 command = (block.get("input") or {}).get("command")
                 if isinstance(command, str) and command not in commands:
                     commands.add(command)
-                    for pattern, reason in ASK:
-                        m = re.search(pattern, command)
-                        if m:  # show the matched text with a little context
-                            snippet = command[max(m.start() - 20, 0):m.end() + 20].replace("\n", " ")
-                            asked[(reason, snippet)] += 1
-                            break
+                    reason = check(command)
+                    if reason:  # show the matched text with a little context
+                        m = next(filter(None, (re.search(p, command) for p, r in ASK if r == reason)), None)
+                        start, end = (m.start(), m.end()) if m else (0, 40)
+                        asked[(reason, command[max(start - 20, 0):end + 20].replace("\n", " "))] += 1
 
 total = sum(asked.values())
 print(f"distinct Bash commands: {len(commands):,}  guard would ask: {total:,} "
