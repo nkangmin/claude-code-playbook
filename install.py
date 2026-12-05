@@ -40,7 +40,8 @@ STOP = ("Stop", None, None, HOOKS[5])
 TEAM_SOURCE = Path(__file__).resolve().parent / "templates" / "basic" / ".claude"
 TEAM = ["agents/searcher.md", "agents/implementer.md", "agents/reviewer.md", "agents/web-reader.md",
         "skills/team/SKILL.md", "skills/handoff/SKILL.md", "skills/kit-init/SKILL.md", "skills/hf-models/SKILL.md", "skills/toolkit/SKILL.md", "skills/toolkit/pick.py", "skills/toolkit/switch.py",
-        "commands/문서.md", "commands/코딩.md"]
+        "commands/문서.md", "commands/코딩.md",
+        "commands/document.md", "commands/code.md"]
 
 
 def installed_path(root, key):
