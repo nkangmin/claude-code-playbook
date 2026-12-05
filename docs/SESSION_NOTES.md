@@ -1,4 +1,4 @@
-# SESSION_NOTES (2026-12-05 handoff, 6)
+# SESSION_NOTES (2026-12-05 handoff, 7)
 
 ## 1. Request and constraints
 - `/문서` · `/document` switches tools to the docs kind; `/코딩` · `/code` to the coding kind. Each turns that kind's connectors, plugins and skills on and the other kind's off. Skills are not fixed; each run uses find-skills and keeps only official ones (owner in trusted_owners, installs >= 1000), one per purpose, at most 8.
@@ -8,7 +8,6 @@
 ## 2. State
 - GitHub token: fine-grained, no expiry, in Keychain `github-pat`. `~/.zshrc` exports it; LaunchAgent `~/Library/LaunchAgents/local.github-pat-env.plist` sets it for apps at login.
 - Plugin `github@claude-plugins-official` installed and connected as nkangmin.
-- claude.ai "파일 생성 및 편집" is off.
 - `~/.claude/toolkit.json`: `coding.plugins` = [github@claude-plugins-official], coding connectors [], "GitHub" not in `keep`. Picked by the e2e run: `kinds.coding.skills` = [code-review (anthropics/knowledge-work-plugins), debug, refactor]; `kinds.docs.skills` = [doc-coauthoring, documentation-writer].
 - Current mode: coding. claude.ai "파일 생성 및 편집" off; connectors Claude Docs, Gmail, Google Drive, Notion off.
 - Old non-official skills (systematic-debugging, python-testing-patterns, git-workflow-and-versioning, technical-writing) sit in `~/.claude/skills-off/`; mattpocock code-review moved to `~/.claude/skills-backup/code-review-mattpocock`.
@@ -19,6 +18,13 @@
 - All 11 `autoCompactWindow` entries in `~/.claude/settings.json` raised 150000 → 400000. With CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50, compaction still fires near 200k; remove or raise that override to use the full 400k.
 - `SESSION_NOTES.md` at repo root is git-excluded (`.git/info/exclude`); the tracked copy is `docs/SESSION_NOTES.md`.
 
+## 2b. Decisions (this session)
+- /코딩 e2e: the user chose option B — replace the four non-official coding skills with official picks, because the commands' rule is official-only.
+- Same-name skill: back up, never delete (least destructive), now a rule in step 1.
+- Sign-in page in step 4: ask the user to sign in in the pane; never type credentials, now a rule in step 4.
+- /document and /code are byte-identical to /문서 and /코딩; reruns changed nothing.
+- Files changed: setup/commands/{문서,document,코딩,code}.md, the same four under templates/basic/.claude/commands/, docs/SESSION_NOTES.md.
+
 ## 3. Pushed (main == origin/main)
 - a13aa18 1.7.0: toolkit switches skills by task kind (switch.py)
 - 2214d39 /문서 and /코딩 commands switch skills, plugins, connectors, account skills
@@ -27,7 +33,7 @@
 - 7da003c /코딩 language step (/파이썬, /C# ...)
 - 0b432a2 pick.py --official compact output
 - Version stays 1.7.0 (no release cut since).
-- 28a3d1d: the four commands (setup/ and templates/ copies, also copied to `~/.claude/commands/`) gained two rules: sign-in page in step 4 → ask the user to sign in in the pane; same-name skill on install → move the old one to `~/.claude/skills-backup/<name>-<owner>`.
+- 5995412 notes; 28a3d1d: the four commands (setup/ and templates/ copies, also copied to `~/.claude/commands/`) gained two rules: sign-in page in step 4 → ask the user to sign in in the pane; same-name skill on install → move the old one to `~/.claude/skills-backup/<name>-<owner>`.
 
 ## 4. Verified
 - unittest discover OK (52 tests).
