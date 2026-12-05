@@ -32,6 +32,10 @@ class PickTest(unittest.TestCase):
         pol = pick.policy({})
         self.assertFalse(any(pick.is_auto(i, pol) for i in pick.parse(SAMPLE)))
 
+    def test_official_filter(self):
+        cfg = {"trusted_owners": ["microsoft", "wshobson"], "official_min_installs": 1000}
+        self.assertEqual([pick.is_official(i, cfg) for i in pick.parse(SAMPLE)], [True, False, False])
+
     def test_plugin_copy_matches(self):
         for name in ("pick.py", "SKILL.md"):
             self.assertEqual((ROOT / "setup/skills/toolkit" / name).read_bytes(),
