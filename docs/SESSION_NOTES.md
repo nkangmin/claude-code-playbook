@@ -27,7 +27,7 @@
 - 7da003c /코딩 language step (/파이썬, /C# ...)
 - 0b432a2 pick.py --official compact output
 - Version stays 1.7.0 (no release cut since).
-- Uncommitted: the four commands (setup/ and templates/ copies, also copied to `~/.claude/commands/`) gained two rules: sign-in page in step 4 → ask the user to sign in in the pane; same-name skill on install → move the old one to `~/.claude/skills-backup/<name>-<owner>`.
+- 28a3d1d: the four commands (setup/ and templates/ copies, also copied to `~/.claude/commands/`) gained two rules: sign-in page in step 4 → ask the user to sign in in the pane; same-name skill on install → move the old one to `~/.claude/skills-backup/<name>-<owner>`.
 
 ## 4. Verified
 - unittest discover OK (52 tests).
@@ -48,7 +48,7 @@
 9. Tests for the above
 
 ## 7. How to resume
-1. Read this file. `git status -sb` shows the uncommitted command edits until they are committed.
+1. Read this file. `git status -sb` should show main...origin/main clean.
 2. Check tests: `python3 -m unittest discover -s tests`.
-3. Ask the user whether to commit the command edits, then which item in section 6 to do next.
+3. Ask the user which item in section 6 to do next.
 4. Release only when asked: `python3 tools/release.py "..."`.
