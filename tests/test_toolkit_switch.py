@@ -50,6 +50,11 @@ class SwitchTest(unittest.TestCase):
         r = switch.plan(CONFIG, "coding", [], [])
         self.assertEqual((r["plugins_on"], r["plugins_off"]), (["github@x"], []))
 
+    def test_stale_installed_pick_goes_off(self):
+        config = dict(CONFIG, installed=["old-pick", "code-review", "find-skills"])
+        r = switch.plan(config, "coding", ["old-pick", "code-review", "find-skills"], [])
+        self.assertEqual(r["skills_off"], ["old-pick"])
+
     def test_unknown_kind(self):
         with self.assertRaises(KeyError):
             switch.plan(CONFIG, "design", [], [])

@@ -4,7 +4,8 @@
 
 Reads `kinds` from toolkit.json: {"<kind>": {"skills": [...], "plugins": [...],
 "connectors": [...], "account_skills": [...]}}. Skills of this kind go on (moved from
-skills-off/ to skills/); skills listed only under other kinds go off (moved to skills-off/).
+skills-off/ to skills/); skills listed only under other kinds, or listed in `installed` but not picked for this
+kind, go off (moved to skills-off/).
 Plugins go on or off the same way with `claude plugin enable|disable`. Items in `keep` never
 go off. Without --apply it only prints the plan. Prints one JSON object: skills_on,
 skills_off, missing (listed but not installed), plugins_on, plugins_off, plugin_errors,
@@ -36,7 +37,10 @@ def plan(config, kind, installed_on, installed_off):
     return {
         "kind": kind,
         "skills_on": sorted(want & set(installed_off)),
-        "skills_off": sorted(other("skills") & set(installed_on)),
+        # Off: skills of other kinds, plus any skill /toolkit installed (`installed`) that this
+        # kind did not pick this time, so stale picks from earlier runs go off too.
+        "skills_off": sorted((other("skills") | (set(config.get("installed", [])) - want - keep))
+                             & set(installed_on)),
         "missing": sorted(want - set(installed_on) - set(installed_off)),
         "plugins_on": sorted(mine.get("plugins", [])),
         "plugins_off": sorted(other("plugins")),
