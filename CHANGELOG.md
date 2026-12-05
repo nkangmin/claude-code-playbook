@@ -2,6 +2,10 @@
 
 Versions follow the plugin version in `setup/.claude-plugin/plugin.json`. Dates are when the change was pushed.
 
+## 1.7.0 (2026-12-05)
+- **`/toolkit` switches by task kind:** `kinds` in `toolkit.json` groups skills, connectors and account skills by kind of work (for example `coding` and `docs`). `switch.py <kind> [--apply]` turns that kind's skills on and moves skills listed only under other kinds to `skills-off` (never `keep`), and prints the connectors and account skills to switch. A kind's first use runs find-skills searches for it first.
+- Tested: `tests/test_toolkit_switch.py` (docs and coding plans, keep, unknown kind, apply and dry run). On one machine: coding kind adds code-review and systematic-debugging, docs kind adds technical-writing.
+
 ## 1.6.2 (2026-12-05)
 - **Fix:** `/toolkit` ran `pick.py` from `~/.claude/skills/toolkit`, which does not exist for plugin or project installs; it now uses `${CLAUDE_SKILL_DIR}`.
 - **Docs:** 08 describes the per-task run, trusted installs, Hugging Face and account skills.

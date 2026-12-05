@@ -1,0 +1,64 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("switch", ROOT / "templates/basic/.claude/skills/toolkit/switch.py")
+switch = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(switch)
+
+CONFIG = {
+    "keep": ["find-skills", "shared"],
+    "kinds": {
+        "coding": {"skills": ["code-review", "debug", "shared"], "connectors": ["GitHub"],
+                   "account_skills": []},
+        "docs": {"skills": ["tech-writing", "shared", "absent"], "connectors": ["Notion", "Google Drive"],
+                 "account_skills": ["docx", "pdf"]},
+    },
+}
+
+
+class SwitchTest(unittest.TestCase):
+    def test_docs_turns_coding_off(self):
+        r = switch.plan(CONFIG, "docs", ["code-review", "debug", "find-skills", "shared"], ["tech-writing"])
+        self.assertEqual(r["skills_on"], ["tech-writing"])
+        self.assertEqual(r["skills_off"], ["code-review", "debug"])
+        self.assertEqual(r["missing"], ["absent"])
+        self.assertEqual(r["connectors_off"], ["GitHub"])
+        self.assertEqual(r["account_skills_on"], ["docx", "pdf"])
+
+    def test_coding_turns_docs_off_but_not_keep(self):
+        r = switch.plan(CONFIG, "coding", ["tech-writing", "shared"], ["code-review", "debug"])
+        self.assertEqual(r["skills_on"], ["code-review", "debug"])
+        self.assertEqual(r["skills_off"], ["tech-writing"])
+        self.assertEqual(r["connectors_off"], ["Google Drive", "Notion"])
+        self.assertEqual(r["account_skills_off"], ["docx", "pdf"])
+
+    def test_unknown_kind(self):
+        with self.assertRaises(KeyError):
+            switch.plan(CONFIG, "design", [], [])
+
+    def test_apply_moves_folders(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            for name in ["code-review", "shared"]:
+                (home / "skills" / name).mkdir(parents=True)
+            (home / "skills-off" / "tech-writing").mkdir(parents=True)
+            (home / "toolkit.json").write_text(json.dumps(CONFIG))
+            self.assertEqual(switch.main(["docs", "--apply", "--home", d]), 0)
+            self.assertEqual(sorted(p.name for p in (home / "skills").iterdir()), ["shared", "tech-writing"])
+            self.assertEqual([p.name for p in (home / "skills-off").iterdir()], ["code-review"])
+
+    def test_dry_run_moves_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            (home / "skills" / "code-review").mkdir(parents=True)
+            (home / "toolkit.json").write_text(json.dumps(CONFIG))
+            switch.main(["docs", "--home", d])
+            self.assertTrue((home / "skills" / "code-review").is_dir())
+
+
+if __name__ == "__main__":
+    unittest.main()
