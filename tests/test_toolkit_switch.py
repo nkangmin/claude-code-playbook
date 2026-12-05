@@ -12,7 +12,7 @@ spec.loader.exec_module(switch)
 CONFIG = {
     "keep": ["find-skills", "shared"],
     "kinds": {
-        "coding": {"skills": ["code-review", "debug", "shared"], "connectors": ["GitHub"],
+        "coding": {"skills": ["code-review", "debug", "shared"], "plugins": ["github@x"], "connectors": ["GitHub"],
                    "account_skills": []},
         "docs": {"skills": ["tech-writing", "shared", "absent"], "connectors": ["Notion", "Google Drive"],
                  "account_skills": ["docx", "pdf"]},
@@ -36,6 +36,20 @@ class SwitchTest(unittest.TestCase):
         self.assertEqual(r["connectors_off"], ["Google Drive", "Notion"])
         self.assertEqual(r["account_skills_off"], ["docx", "pdf"])
 
+    def test_plugins_follow_kind(self):
+        r = switch.plan(CONFIG, "docs", [], [])
+        self.assertEqual((r["plugins_on"], r["plugins_off"]), ([], ["github@x"]))
+        calls = []
+        def fake(action, name):
+            calls.append((action, name))
+            return "boom"
+        with tempfile.TemporaryDirectory() as d:
+            switch.apply(r, Path(d), plugin=fake)
+        self.assertEqual(calls, [("disable", "github@x")])
+        self.assertEqual(r["plugin_errors"], {"github@x": "boom"})
+        r = switch.plan(CONFIG, "coding", [], [])
+        self.assertEqual((r["plugins_on"], r["plugins_off"]), (["github@x"], []))
+
     def test_unknown_kind(self):
         with self.assertRaises(KeyError):
             switch.plan(CONFIG, "design", [], [])
@@ -47,7 +61,11 @@ class SwitchTest(unittest.TestCase):
                 (home / "skills" / name).mkdir(parents=True)
             (home / "skills-off" / "tech-writing").mkdir(parents=True)
             (home / "toolkit.json").write_text(json.dumps(CONFIG))
-            self.assertEqual(switch.main(["docs", "--apply", "--home", d]), 0)
+            switch.claude_plugin, real = (lambda a, n: None), switch.claude_plugin
+            try:
+                self.assertEqual(switch.main(["docs", "--apply", "--home", d]), 0)
+            finally:
+                switch.claude_plugin = real
             self.assertEqual(sorted(p.name for p in (home / "skills").iterdir()), ["shared", "tech-writing"])
             self.assertEqual([p.name for p in (home / "skills-off").iterdir()], ["code-review"])
 

@@ -2,16 +2,18 @@
 
   python3 switch.py <kind> [--apply] [--config ~/.claude/toolkit.json] [--home ~/.claude]
 
-Reads `kinds` from toolkit.json: {"<kind>": {"skills": [...], "connectors": [...],
-"account_skills": [...]}}. Skills of this kind go on (moved from skills-off/ to skills/);
-skills listed only under other kinds go off (moved to skills-off/). Items in `keep` never go
-off. Without --apply it only prints the plan. Prints one JSON object: skills_on, skills_off,
-missing (listed but not installed), connectors_on, connectors_off, account_skills_on,
-account_skills_off. Connectors and account skills are switched by the caller (app tools or
-the user), not here.
+Reads `kinds` from toolkit.json: {"<kind>": {"skills": [...], "plugins": [...],
+"connectors": [...], "account_skills": [...]}}. Skills of this kind go on (moved from
+skills-off/ to skills/); skills listed only under other kinds go off (moved to skills-off/).
+Plugins go on or off the same way with `claude plugin enable|disable`. Items in `keep` never
+go off. Without --apply it only prints the plan. Prints one JSON object: skills_on,
+skills_off, missing (listed but not installed), plugins_on, plugins_off, plugin_errors,
+connectors_on, connectors_off, account_skills_on, account_skills_off. Connectors and account
+skills are switched by the caller (app tools or the user), not here.
 """
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,6 +38,8 @@ def plan(config, kind, installed_on, installed_off):
         "skills_on": sorted(want & set(installed_off)),
         "skills_off": sorted(other("skills") & set(installed_on)),
         "missing": sorted(want - set(installed_on) - set(installed_off)),
+        "plugins_on": sorted(mine.get("plugins", [])),
+        "plugins_off": sorted(other("plugins")),
         "connectors_on": sorted(mine.get("connectors", [])),
         "connectors_off": sorted(other("connectors")),
         "account_skills_on": sorted(mine.get("account_skills", [])),
@@ -47,7 +51,18 @@ def listdir(path):
     return [p.name for p in path.iterdir() if p.is_dir()] if path.is_dir() else []
 
 
-def apply(result, home):
+def claude_plugin(action, name):
+    try:
+        r = subprocess.run(["claude", "plugin", action, name], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return str(e)
+    out = (r.stdout + r.stderr).strip()
+    # Already in the wanted state is not an error.
+    return None if r.returncode == 0 or "already" in out.lower() else out
+
+
+def apply(result, home, plugin=None):
+    plugin = plugin or claude_plugin
     on, off = home / "skills", home / "skills-off"
     off.mkdir(exist_ok=True)
     for name in result["skills_on"]:
@@ -56,6 +71,13 @@ def apply(result, home):
     for name in result["skills_off"]:
         if not (off / name).exists():
             shutil.move(str(on / name), str(off / name))
+    errors = {}
+    for action, key in (("enable", "plugins_on"), ("disable", "plugins_off")):
+        for name in result[key]:
+            err = plugin(action, name)
+            if err:
+                errors[name] = err
+    result["plugin_errors"] = errors
 
 
 def main(argv):
